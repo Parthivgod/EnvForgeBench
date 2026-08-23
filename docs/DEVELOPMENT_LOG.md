@@ -95,3 +95,87 @@ work is complete; waiting for user credentials to proceed with init → validate
 `kaggle b init -y` fails: no Kaggle authentication on this machine
 (`~/.kaggle/kaggle.json` absent). Per the goal-loop prompt §8, stopped and asked the
 user rather than guessing a token.
+
+### Session 2 (part 2) — auth resolved, models chosen
+
+- User completed the OAuth browser flow (`kaggle auth login`, account `parthivgod`);
+  `kaggle b init -y` then wrote `.env` with Model Proxy credentials (1-hour key)
+  plus `example_task.py` and `kaggle_benchmarks_reference.md`.
+- `docs/KAGGLE_IMPLEMENTATION_PROMPT.md` was filled in by the user and read in full
+  before continuing (AGENTS.md §10). It scopes the FULL Kaggle phase (Arms A–C on the
+  local framework), which depends on Phases 2–4 and remains out of scope for this PoC;
+  the PoC task file already follows its two-tier task pattern and results-persistence
+  rules. No conflicts found.
+- Models available (8). Probe results through the local Model Proxy (see
+  `kaggle/poc/probe_models.py`): OK — `anthropic/claude-sonnet-5@default`,
+  `google/gemini-3.1-flash-lite-preview`, `ibm/granite-4.0-h-small`,
+  `openai/gpt-5.4-nano-2026-03-17`; failing — `google/gemini-3-flash-preview` (503
+  unreachable), `openai/gpt-oss-120b`, `qwen/qwen3-next-80b-a3b-instruct`,
+  `deepseek-ai/deepseek-r1-0528` (all 429 heavy load).
+  **Final choice for the PoC run** (three different labs, all verified reachable):
+  1. `anthropic/claude-sonnet-5` — strongest of the reachable set; tests the DSL
+     task against a capable model.
+  2. `google/gemini-3.1-flash-lite-preview` — Google lab, fast; capability
+     contrast with the above.
+  3. `openai/gpt-5.4-nano-2026-03-17` — OpenAI lab, small model; tests the low end.
+  (`ibm/granite-4.0-h-small` kept as backup if any of the three drops out.)
+- Note: the user's 22:59 kaggle reinstall (v2.2.4) removed the `kaggle.exe` shim from
+  `Scripts/`; all CLI calls now go through `python -m kaggle`.
+
+### Session 2 (part 2) — full pipeline executed, PoC goal reached
+
+**Self-corrections made before any server run (Step 6-equivalent, pre-emptive):**
+1. `.env` not auto-loaded: `kaggle_benchmarks/_config.py` uses `dotenv.find_dotenv()`
+   which resolves relative to the SDK's own location, not the task's cwd — local runs
+   need an explicit `dotenv.load_dotenv('.env', override=True)` wrapper.
+2. Anthropic structured-output incompatibility: `obstacles: list[tuple[int, int]]`
+   emits `minItems: 2` in the JSON schema, which Anthropic rejects (400). Changed to
+   `list[list[int]]` (pair shape still enforced in `normalize_dsl`). Deviation from the
+   goal-loop prompt's dataclass noted here.
+3. Default model `google/gemini-3-flash-preview` was 503-unreachable locally; probed
+   all 8 models (`kaggle/poc/probe_models.py`) and swapped the run set to three
+   verified-reachable models from three different labs.
+
+**Local validation (Step 2):** full run with `anthropic/claude-sonnet-5@default` —
+12/12 schema-valid, 12/12 reachable, 1/12 learnable, `.run.json` files produced.
+Local result: `0.083(±0.276)`.
+
+**Server run (Steps 3–5):**
+- Pushed `envforge-gridnav-poc` v1 (`kaggle b t push ... --wait`) — server-side
+  validation run itself completed on the default model (~3.5 min).
+- `kaggle b t run` against the three chosen models; **all COMPLETED, zero errored
+  runs** — no Step 6 correction loop was needed.
+- Downloaded all 4 runs (3 targets + the push-validation run) with source notebooks
+  to `results/kaggle_poc/envforge-gridnav-poc/1/<model>/<run_id>/`.
+
+**Comparison table (Step 7, `results/kaggle_poc/comparison_table.csv`):**
+
+| model | n | schema_valid | reachable | learnable | mean_constraint |
+|---|---|---|---|---|---|
+| claude-sonnet-5-default | 12 | 100% | 91.67% | 8.33% | 100% |
+| gemini-3-flash-preview | 12 | 100% | 100% | 0% | 100% |
+| gemini-3.1-flash-lite-preview | 12 | 100% | 100% | 0% | 100% |
+| gpt-5.4-nano-2026-03-17 | 12 | 91.67% | 83.33% | 8.33% | 88.89% |
+
+Every number traces to the per-run `results.json` under
+`results/kaggle_poc/envforge-gridnav-poc/1/`. Notable raw findings:
+- gpt-5.4-nano: `GN-B-02` failed validation ("start on an obstacle"); `GN-D-02`
+  valid but unreachable (walled goal). First real taxonomy examples: F1-adjacent
+  placement error and F6 unreachable objective.
+- Learnability is near zero for every model under the 2,500-step PPO budget while
+  structural validity is near 100% — a live demonstration of PRD H3 (validity ≫
+  learnability) and of the "executable but unlearnable-in-budget" failure class (F15).
+- Server vs local claude run differ slightly (11/12 vs 12/12 reachable) — generation
+  nondeterminism across environments; PoC-scale observation only.
+
+**Learnability-criterion caveat:** the 2,500-step budget and the 0.5/0.2 margins are
+PoC constants, NOT the frozen v1 criterion (Phase 4, per RESEARCH_FREEZE.md §4). The
+near-zero learnability may partly reflect the small budget — the local framework's
+full 15–30k budget exists precisely to answer this properly.
+
+**Verdict on scaling up:** the Kaggle mechanics held up cleanly (push→run→download,
+per-example JSON persistence, model isolation, no silent failures). Scaling to the
+full local-framework-backed benchmark once Phases 2–4 are done is justified; the
+PoC's cost profile (~1–4 min/model for 12 prompts with RL) suggests 120 prompts ×
+3 arms fits comfortably in a session at 8k smoke-test steps per
+KAGGLE_IMPLEMENTATION_PROMPT §5.

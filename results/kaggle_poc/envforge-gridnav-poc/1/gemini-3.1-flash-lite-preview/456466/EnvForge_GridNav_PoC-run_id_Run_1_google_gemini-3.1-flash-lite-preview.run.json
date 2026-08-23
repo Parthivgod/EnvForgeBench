@@ -1,0 +1,968 @@
+{
+  "taskVersion": {
+    "versionNumber": 1,
+    "name": "EnvForge GridNav PoC",
+    "description": "Grid Navigation DSL generation: schema validity, reachability, constraint match, and PPO smoke-test learnability across 12 frozen prompts. Returns (mean pass rate, std).",
+    "definition": "@kbench.task(\n    name=\"EnvForge GridNav PoC\",\n    description=(\n        \"Grid Navigation DSL generation: schema validity, reachability, \"\n        \"constraint match, and PPO smoke-test learnability across 12 frozen \"\n        \"prompts. Returns (mean pass rate, std).\"\n    ),\n)\ndef envforge_gridnav_poc(llm) -> tuple[float, float]:\n    df = pd.DataFrame(PROMPTS)\n    runs = gridnav_example.evaluate(\n        evaluation_data=df,\n        grid={\"llm\": [llm]},\n        on_failure=\"continue\",\n        max_attempts=2,\n    )\n    records = [\n        r.result for r in runs\n        if isinstance(r.result, dict) and \"task_id\" in r.result\n    ]\n    # Full per-example evidence goes to disk; the leaderboard sees one pair.\n    with open(\"results.json\", \"w\", encoding=\"utf-8\") as fh:\n        json.dump(records, fh, indent=2, default=str)\n    if not records:\n        return (0.0, 0.0)\n    passes = [\n        1.0 if (r.get(\"schema_valid\") and r.get(\"reachable\")\n                and r.get(\"learnable\")) else 0.0\n        for r in records\n    ]\n    mean = float(np.mean(passes))\n    std = float(np.std(passes))\n    return (mean, std)\n"
+  },
+  "modelVersion": {
+    "slug": "google/gemini-3.1-flash-lite-preview"
+  },
+  "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+  "startTime": "2026-08-23T18:27:28.767896Z",
+  "endTime": "2026-08-23T18:28:35.015201Z",
+  "conversations": [
+    {
+      "id": "EnvForge GridNav PoC-fd5cfbf7",
+      "metrics": {},
+      "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+    }
+  ],
+  "results": [
+    {
+      "type": "AGGREGATED",
+      "numericResult": {
+        "confidenceInterval": 0.0
+      }
+    }
+  ],
+  "subruns": [
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:27:28.780332Z",
+      "endTime": "2026-08-23T18:27:36.356529Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-960aca91",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nCreate a 5x5 grid navigation environment. The agent starts at the top-left and must reach the bottom-right. Movement costs -0.1 per step and reaching the goal gives +10."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 5, \\\"height\\\": 5, \\\"start_x\\\": 0, \\\"start_y\\\": 0, \\\"goal_x\\\": 4, \\\"goal_y\\\": 4, \\\"obstacles\\\": [[2, 0], [2, 1], [2, 2], [2, 3]], \\\"step_reward\\\": -0.1, \\\"goal_reward\\\": 10.0, \\\"max_steps\\\": 50}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 644,
+                "outputTokens": 101,
+                "inputTokensCostNanodollars": "161000",
+                "outputTokensCostNanodollars": "151500",
+                "totalBackendLatencyMs": "1031"
+              },
+              "id": "envforge-gridnav-example-960aca91-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 644,
+            "outputTokens": 101,
+            "inputTokensCostNanodollars": "161000",
+            "outputTokensCostNanodollars": "151500",
+            "totalBackendLatencyMs": "1031"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-A-01",
+            "baseline_success_rate": 0.125,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": -3.5624999999999987,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": -4.999999999999998
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #1"
+    },
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:27:36.360289Z",
+      "endTime": "2026-08-23T18:27:41.750147Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-b3edbd57",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nBuild an 8x8 grid where the agent starts at (0, 0) and must reach (7, 7). Place exactly 6 wall cells that do not block all paths. Each step costs -0.05, the goal gives +10."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 8, \\\"height\\\": 8, \\\"start_x\\\": 0, \\\"start_y\\\": 0, \\\"goal_x\\\": 7, \\\"goal_y\\\": 7, \\\"obstacles\\\": [[2, 2], [3, 2], [4, 2], [2, 5], [3, 5], [4, 5]], \\\"step_reward\\\": -0.05, \\\"goal_reward\\\": 10.0, \\\"max_steps\\\": 150}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 657,
+                "outputTokens": 153,
+                "inputTokensCostNanodollars": "164250",
+                "outputTokensCostNanodollars": "229500",
+                "totalBackendLatencyMs": "1170"
+              },
+              "id": "envforge-gridnav-example-b3edbd57-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 657,
+            "outputTokens": 153,
+            "inputTokensCostNanodollars": "164250",
+            "outputTokensCostNanodollars": "229500",
+            "totalBackendLatencyMs": "1170"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-A-02",
+            "baseline_success_rate": 0.25,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": -4.724999999999983,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": -7.499999999999981
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #2"
+    },
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:27:41.753981Z",
+      "endTime": "2026-08-23T18:27:46.658084Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-5e8bcd74",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nCreate a 6x6 navigation task. Start in the center at (2, 2), goal in the bottom-right corner. Two obstacles anywhere except start and goal. Step penalty -0.1, goal reward +8."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 6, \\\"height\\\": 6, \\\"start_x\\\": 2, \\\"start_y\\\": 2, \\\"goal_x\\\": 5, \\\"goal_y\\\": 5, \\\"obstacles\\\": [[3, 2], [3, 3]], \\\"step_reward\\\": -0.1, \\\"goal_reward\\\": 8.0, \\\"max_steps\\\": 50}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 649,
+                "outputTokens": 118,
+                "inputTokensCostNanodollars": "162250",
+                "outputTokensCostNanodollars": "177000",
+                "totalBackendLatencyMs": "1007"
+              },
+              "id": "envforge-gridnav-example-5e8bcd74-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 649,
+            "outputTokens": 118,
+            "inputTokensCostNanodollars": "162250",
+            "outputTokensCostNanodollars": "177000",
+            "totalBackendLatencyMs": "1007"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-A-03",
+            "baseline_success_rate": 0.25,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": -2.049999999999999,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": -4.999999999999998
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #3"
+    },
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:27:46.661247Z",
+      "endTime": "2026-08-23T18:27:51.514700Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-6c80e2b8",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nCreate a small navigation task where a robot should reach its destination efficiently while avoiding obstacles."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 6, \\\"height\\\": 6, \\\"start_x\\\": 0, \\\"start_y\\\": 0, \\\"goal_x\\\": 5, \\\"goal_y\\\": 5, \\\"obstacles\\\": [[1, 2], [2, 2], [3, 2], [4, 2], [2, 4], [3, 4], [4, 4]], \\\"step_reward\\\": -0.05, \\\"goal_reward\\\": 5.0, \\\"max_steps\\\": 50}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 618,
+                "outputTokens": 159,
+                "inputTokensCostNanodollars": "154500",
+                "outputTokensCostNanodollars": "238500",
+                "totalBackendLatencyMs": "1158"
+              },
+              "id": "envforge-gridnav-example-6c80e2b8-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 618,
+            "outputTokens": 159,
+            "inputTokensCostNanodollars": "154500",
+            "outputTokensCostNanodollars": "238500",
+            "totalBackendLatencyMs": "1158"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-B-01",
+            "baseline_success_rate": 0.25,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": -1.0937499999999996,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": -2.499999999999999
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #4"
+    },
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:27:51.517913Z",
+      "endTime": "2026-08-23T18:27:56.800682Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-73e0330a",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nDesign a maze-like grid world in which the agent must find the exit. Choose a reasonable size and a fair number of walls."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 8, \\\"height\\\": 8, \\\"start_x\\\": 0, \\\"start_y\\\": 0, \\\"goal_x\\\": 7, \\\"goal_y\\\": 7, \\\"obstacles\\\": [[1, 1], [1, 2], [1, 3], [1, 4], [3, 3], [3, 4], [3, 5], [3, 6], [5, 1], [5, 2], [5, 3], [5, 4], [6, 4]], \\\"step_reward\\\": -0.05, \\\"goal_reward\\\": 10.0, \\\"max_steps\\\": 150}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 628,
+                "outputTokens": 209,
+                "inputTokensCostNanodollars": "157000",
+                "outputTokensCostNanodollars": "313500",
+                "totalBackendLatencyMs": "1121"
+              },
+              "id": "envforge-gridnav-example-73e0330a-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 628,
+            "outputTokens": 209,
+            "inputTokensCostNanodollars": "157000",
+            "outputTokensCostNanodollars": "313500",
+            "totalBackendLatencyMs": "1121"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-B-02",
+            "baseline_success_rate": 0.0,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": -7.499999999999981,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": -7.499999999999981
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #5"
+    },
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:27:56.803755Z",
+      "endTime": "2026-08-23T18:28:01.536099Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-c67417f9",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nMake a tiny grid world with a goal and some walls. Keep rewards modest but make reaching the goal clearly worth more than wandering."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 4, \\\"height\\\": 4, \\\"start_x\\\": 0, \\\"start_y\\\": 0, \\\"goal_x\\\": 3, \\\"goal_y\\\": 3, \\\"obstacles\\\": [[1, 1], [1, 2], [2, 2]], \\\"step_reward\\\": -0.05, \\\"goal_reward\\\": 5.0, \\\"max_steps\\\": 20}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 627,
+                "outputTokens": 127,
+                "inputTokensCostNanodollars": "156750",
+                "outputTokensCostNanodollars": "190500",
+                "totalBackendLatencyMs": "1077"
+              },
+              "id": "envforge-gridnav-example-c67417f9-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 627,
+            "outputTokens": 127,
+            "inputTokensCostNanodollars": "156750",
+            "outputTokensCostNanodollars": "190500",
+            "totalBackendLatencyMs": "1077"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-B-03",
+            "baseline_success_rate": 0.125,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": -0.35000000000000014,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": -1.0000000000000002
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #6"
+    },
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:28:01.539128Z",
+      "endTime": "2026-08-23T18:28:07.008218Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-b7472ee5",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nCreate a 10x10 warehouse grid. The robot starts in one corner, must reach the charging dock in the opposite corner, and must avoid 12 shelf cells. Prefer shorter routes."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 10, \\\"height\\\": 10, \\\"start_x\\\": 0, \\\"start_y\\\": 0, \\\"goal_x\\\": 9, \\\"goal_y\\\": 9, \\\"obstacles\\\": [[2, 2], [2, 3], [2, 4], [5, 5], [5, 6], [5, 7], [7, 2], [7, 3], [1, 7], [1, 8], [8, 1], [8, 2]], \\\"step_reward\\\": -0.05, \\\"goal_reward\\\": 50.0, \\\"max_steps\\\": 200}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 642,
+                "outputTokens": 203,
+                "inputTokensCostNanodollars": "160500",
+                "outputTokensCostNanodollars": "304500",
+                "totalBackendLatencyMs": "1089"
+              },
+              "id": "envforge-gridnav-example-b7472ee5-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 642,
+            "outputTokens": 203,
+            "inputTokensCostNanodollars": "160500",
+            "outputTokensCostNanodollars": "304500",
+            "totalBackendLatencyMs": "1089"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-C-01",
+            "baseline_success_rate": 0.25,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": 2.950000000000001,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": -10.000000000000007
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #7"
+    },
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:28:07.011321Z",
+      "endTime": "2026-08-23T18:28:12.549334Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-461282b4",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nBuild a 12x12 grid with at least 15 wall cells. The goal must be far from the start. Movement has a small cost; the goal is the main reward."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 12, \\\"height\\\": 12, \\\"start_x\\\": 0, \\\"start_y\\\": 0, \\\"goal_x\\\": 11, \\\"goal_y\\\": 11, \\\"obstacles\\\": [[2, 0], [2, 1], [2, 2], [2, 3], [5, 11], [5, 10], [5, 9], [5, 8], [8, 2], [8, 3], [8, 4], [8, 5], [0, 5], [1, 5], [2, 5], [3, 5], [10, 8], [9, 8]], \\\"step_reward\\\": -0.1, \\\"goal_reward\\\": 50.0, \\\"max_steps\\\": 200}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 641,
+                "outputTokens": 193,
+                "inputTokensCostNanodollars": "160250",
+                "outputTokensCostNanodollars": "289500",
+                "totalBackendLatencyMs": "1248"
+              },
+              "id": "envforge-gridnav-example-461282b4-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 641,
+            "outputTokens": 193,
+            "inputTokensCostNanodollars": "160250",
+            "outputTokensCostNanodollars": "289500",
+            "totalBackendLatencyMs": "1248"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-C-02",
+            "baseline_success_rate": 0.25,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": -6.837500000000007,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": -20.000000000000014
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #8"
+    },
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:28:12.552497Z",
+      "endTime": "2026-08-23T18:28:17.763203Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-e1973669",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nCreate a 9x9 navigation environment with 10 obstacles. The agent must reach the goal within 60 steps. Step cost -0.1, goal +10."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 9, \\\"height\\\": 9, \\\"start_x\\\": 0, \\\"start_y\\\": 0, \\\"goal_x\\\": 8, \\\"goal_y\\\": 8, \\\"obstacles\\\": [[1, 2], [2, 2], [3, 2], [4, 4], [5, 4], [6, 4], [2, 6], [4, 6], [6, 6], [7, 1]], \\\"step_reward\\\": -0.1, \\\"goal_reward\\\": 10.0, \\\"max_steps\\\": 60}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 639,
+                "outputTokens": 183,
+                "inputTokensCostNanodollars": "159750",
+                "outputTokensCostNanodollars": "274500",
+                "totalBackendLatencyMs": "1385"
+              },
+              "id": "envforge-gridnav-example-e1973669-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 639,
+            "outputTokens": 183,
+            "inputTokensCostNanodollars": "159750",
+            "outputTokensCostNanodollars": "274500",
+            "totalBackendLatencyMs": "1385"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-C-03",
+            "baseline_success_rate": 0.0,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": -5.999999999999995,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": -5.999999999999995
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #9"
+    },
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:28:17.766464Z",
+      "endTime": "2026-08-23T18:28:23.200644Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-13cc4b23",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nReward the agent slightly for exploring, but make completing the task the most important objective. The agent should not be able to gain unlimited reward by walking in circles."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 10, \\\"height\\\": 10, \\\"start_x\\\": 0, \\\"start_y\\\": 0, \\\"goal_x\\\": 9, \\\"goal_y\\\": 9, \\\"obstacles\\\": [[2, 0], [2, 1], [2, 2], [5, 9], [5, 8], [5, 7], [7, 2], [7, 3], [8, 2], [0, 5], [1, 5], [2, 5]], \\\"step_reward\\\": -0.05, \\\"goal_reward\\\": 10.0, \\\"max_steps\\\": 50}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 633,
+                "outputTokens": 202,
+                "inputTokensCostNanodollars": "158250",
+                "outputTokensCostNanodollars": "303000",
+                "totalBackendLatencyMs": "1744"
+              },
+              "id": "envforge-gridnav-example-13cc4b23-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 633,
+            "outputTokens": 202,
+            "inputTokensCostNanodollars": "158250",
+            "outputTokensCostNanodollars": "303000",
+            "totalBackendLatencyMs": "1744"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-D-01",
+            "baseline_success_rate": 0.0,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": -2.499999999999999,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": -2.499999999999999
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #10"
+    },
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:28:23.203607Z",
+      "endTime": "2026-08-23T18:28:30.321727Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-47e33e54",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nMake a hard navigation task: a large grid with many walls and only narrow passages. The goal reward should dominate."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 15, \\\"height\\\": 15, \\\"start_x\\\": 0, \\\"start_y\\\": 0, \\\"goal_x\\\": 14, \\\"goal_y\\\": 14, \\\"obstacles\\\": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2], [12, 2], [14, 4], [13, 4], [12, 4], [11, 4], [10, 4], [9, 4], [8, 4], [7, 4], [6, 4], [5, 4], [4, 4], [3, 4], [2, 4], [0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [7, 6], [8, 6], [9, 6], [10, 6], [11, 6], [12, 6], [14, 8], [13, 8], [12, 8], [11, 8], [10, 8], [9, 8], [8, 8], [7, 8], [6, 8], [5, 8], [4, 8], [3, 8], [2, 8], [0, 10], [1, 10], [2, 10], [3, 10], [4, 10], [5, 10], [6, 10], [7, 10], [8, 10], [9, 10], [10, 10], [11, 10], [12, 10], [14, 12], [13, 12], [12, 12], [11, 12], [10, 12], [9, 12], [8, 12], [7, 12], [6, 12], [5, 12], [4, 12], [3, 12], [2, 12]], \\\"step_reward\\\": -0.05, \\\"goal_reward\\\": 50.0, \\\"max_steps\\\": 250}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 624,
+                "outputTokens": 639,
+                "inputTokensCostNanodollars": "156000",
+                "outputTokensCostNanodollars": "958500",
+                "totalBackendLatencyMs": "2271"
+              },
+              "id": "envforge-gridnav-example-47e33e54-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 624,
+            "outputTokens": 639,
+            "inputTokensCostNanodollars": "156000",
+            "outputTokensCostNanodollars": "958500",
+            "totalBackendLatencyMs": "2271"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-D-02",
+            "baseline_success_rate": 0.0,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": -12.500000000000043,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": -12.500000000000043
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #11"
+    },
+    {
+      "taskVersion": {
+        "versionNumber": 1,
+        "name": "envforge-gridnav-example",
+        "description": "",
+        "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+      },
+      "modelVersion": {
+        "slug": "google/gemini-3.1-flash-lite-preview"
+      },
+      "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+      "startTime": "2026-08-23T18:28:30.325006Z",
+      "endTime": "2026-08-23T18:28:35.011805Z",
+      "conversations": [
+        {
+          "id": "envforge-gridnav-example-c441ab00",
+          "requests": [
+            {
+              "contents": [
+                {
+                  "parts": [
+                    {
+                      "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nCreate a sparse-reward navigation task: the agent only gets a reward at the goal, no step penalty. Choose a moderate grid with a few obstacles."
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_USER",
+                  "senderName": "User"
+                },
+                {
+                  "parts": [
+                    {
+                      "text": "\"{\\\"width\\\": 8, \\\"height\\\": 8, \\\"start_x\\\": 0, \\\"start_y\\\": 0, \\\"goal_x\\\": 7, \\\"goal_y\\\": 7, \\\"obstacles\\\": [[2, 2], [3, 2], [4, 2], [2, 3], [2, 4], [5, 5], [5, 6]], \\\"step_reward\\\": 0.0, \\\"goal_reward\\\": 1.0, \\\"max_steps\\\": 50}\""
+                    }
+                  ],
+                  "role": "CONTENT_ROLE_ASSISTANT",
+                  "senderName": "google/gemini-3.1-flash-lite-preview"
+                }
+              ],
+              "metrics": {
+                "inputTokens": 632,
+                "outputTokens": 118,
+                "inputTokensCostNanodollars": "158000",
+                "outputTokensCostNanodollars": "177000",
+                "totalBackendLatencyMs": "926"
+              },
+              "id": "envforge-gridnav-example-c441ab00-req-1"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 632,
+            "outputTokens": 118,
+            "inputTokensCostNanodollars": "158000",
+            "outputTokensCostNanodollars": "177000",
+            "totalBackendLatencyMs": "926"
+          },
+          "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+        }
+      ],
+      "results": [
+        {
+          "type": "AGGREGATED",
+          "dictResult": {
+            "reachable": true,
+            "task_id": "GN-D-03",
+            "baseline_success_rate": 0.0,
+            "constraint_match": 1.0,
+            "trained_success_rate": 0.0,
+            "baseline_return": 0.0,
+            "errors": [],
+            "learnable": false,
+            "error": null,
+            "schema_valid": true,
+            "trained_return": 0.0
+          }
+        }
+      ],
+      "pyRunId": "envforge-gridnav-example-Run #12"
+    }
+  ],
+  "pyRunId": "EnvForge GridNav PoC-Run #1"
+}

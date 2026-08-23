@@ -55,7 +55,10 @@ class GridNavDSL:
     start_y: int
     goal_x: int
     goal_y: int
-    obstacles: list[tuple[int, int]]
+    # list[list[int]] (not list[tuple[int, int]]): tuple types emit minItems>1 in
+    # the JSON schema, which Anthropic's structured-output backend rejects.
+    # Pair shape is enforced in normalize_dsl.
+    obstacles: list[list[int]]
     step_reward: float
     goal_reward: float
     max_steps: int

@@ -1,0 +1,78 @@
+{
+  "taskVersion": {
+    "versionNumber": 1,
+    "name": "envforge-gridnav-example",
+    "description": "",
+    "definition": "@kbench.task(name=\"envforge-gridnav-example\", store_task=False)\ndef gridnav_example(llm, task_id: str, prompt: str, min_side: int,\n                    max_side: int, min_obstacles: int) -> dict:\n    result = {\n        \"task_id\": task_id,\n        \"schema_valid\": False,\n        \"reachable\": False,\n        \"learnable\": False,\n        \"constraint_match\": 0.0,\n        \"baseline_return\": None,\n        \"trained_return\": None,\n        \"error\": None,\n    }\n    full_prompt = (\n        f\"{SCHEMA_DESCRIPTION}\\n\\n{FEW_SHOT_EXAMPLE}\\n\\n\"\n        f\"Now design the environment for this task:\\n{prompt}\"\n    )\n    try:\n        dsl = llm.prompt(full_prompt, schema=GridNavDSL)\n        env = normalize_dsl(dsl)\n        if env is None:\n            result[\"error\"] = \"unparseable DSL field types\"\n            return result\n        result[\"schema_valid\"], errors = validate_dsl(env)\n        result[\"constraint_match\"] = constraint_match(\n            env, min_side, max_side, min_obstacles\n        )\n        result[\"errors\"] = errors\n        if not result[\"schema_valid\"]:\n            return result\n        result[\"reachable\"] = bfs_reachable(env)\n        if not result[\"reachable\"]:\n            return result\n        # BFS passes before any RL compute is spent (cheap checks first).\n        smoke = run_rl_smoke(env, seed=0)\n        result.update(smoke)\n        return result\n    except Exception as exc:  # noqa: BLE001 \u2014 a failed generation is data\n        result[\"error\"] = f\"{type(exc).__name__}: {exc}\"[:500]\n        return result\n"
+  },
+  "modelVersion": {
+    "slug": "openai/gpt-5.4-nano-2026-03-17"
+  },
+  "state": "BENCHMARK_TASK_RUN_STATE_COMPLETED",
+  "startTime": "2026-08-23T18:27:33.932882Z",
+  "endTime": "2026-08-23T18:27:36.629315Z",
+  "conversations": [
+    {
+      "id": "envforge-gridnav-example-4421a7f7",
+      "requests": [
+        {
+          "contents": [
+            {
+              "parts": [
+                {
+                  "text": "You are designing a reinforcement-learning grid navigation\nenvironment. Return a JSON object with exactly these fields:\n- width, height: integers, the grid dimensions (origin top-left; x is the\n  column 0..width-1, y is the row 0..height-1).\n- start_x, start_y: integers, the agent's start cell.\n- goal_x, goal_y: integers, the goal cell (must differ from the start).\n- obstacles: list of [x, y] integer pairs, wall cells. Never place a wall on\n  the start or goal, and never wall the goal off completely.\n- step_reward: float, reward per step (typically a small negative value).\n- goal_reward: float, reward for reaching the goal (should dominate).\n- max_steps: positive integer, episode truncation limit.\n\nExample:\n{\n  \"width\": 5, \"height\": 5,\n  \"start_x\": 0, \"start_y\": 0,\n  \"goal_x\": 4, \"goal_y\": 4,\n  \"obstacles\": [[2, 1], [3, 2], [1, 3]],\n  \"step_reward\": -0.1,\n  \"goal_reward\": 10.0,\n  \"max_steps\": 100\n}\n\nNow design the environment for this task:\nDesign a maze-like grid world in which the agent must find the exit. Choose a reasonable size and a fair number of walls."
+                }
+              ],
+              "role": "CONTENT_ROLE_USER",
+              "senderName": "User"
+            },
+            {
+              "parts": [
+                {
+                  "text": "\"{\\\"width\\\": 15, \\\"height\\\": 15, \\\"start_x\\\": 1, \\\"start_y\\\": 13, \\\"goal_x\\\": 13, \\\"goal_y\\\": 13, \\\"obstacles\\\": [[1, 1], [2, 1], [3, 1], [5, 1], [6, 1], [7, 1], [9, 1], [10, 1], [11, 1], [13, 1], [1, 2], [3, 2], [5, 2], [7, 2], [9, 2], [11, 2], [13, 2], [1, 3], [2, 3], [3, 3], [5, 3], [6, 3], [7, 3], [9, 3], [10, 3], [11, 3], [13, 3], [1, 5], [2, 5], [3, 5], [5, 5], [6, 5], [7, 5], [9, 5], [10, 5], [11, 5], [1, 6], [3, 6], [5, 6], [7, 6], [9, 6], [11, 6], [13, 6], [1, 7], [2, 7], [3, 7], [5, 7], [6, 7], [7, 7], [9, 7], [10, 7], [11, 7], [13, 7], [3, 9], [4, 9], [5, 9], [7, 9], [8, 9], [9, 9], [11, 9], [12, 9], [1, 10], [3, 10], [5, 10], [7, 10], [9, 10], [11, 10], [13, 10], [1, 11], [2, 11], [3, 11], [5, 11], [6, 11], [7, 11], [9, 11], [10, 11], [11, 11], [13, 11], [1, 13], [2, 13], [3, 13], [5, 13], [6, 13], [7, 13], [9, 13], [10, 13], [11, 13]], \\\"step_reward\\\": -0.05, \\\"goal_reward\\\": 20.0, \\\"max_steps\\\": 300}\""
+                }
+              ],
+              "role": "CONTENT_ROLE_ASSISTANT",
+              "senderName": "openai/gpt-5.4-nano-2026-03-17"
+            }
+          ],
+          "metrics": {
+            "inputTokens": 476,
+            "outputTokens": 410,
+            "inputTokensCostNanodollars": "95200",
+            "outputTokensCostNanodollars": "512500",
+            "totalBackendLatencyMs": "2570"
+          },
+          "id": "envforge-gridnav-example-4421a7f7-req-1"
+        }
+      ],
+      "metrics": {
+        "inputTokens": 476,
+        "outputTokens": 410,
+        "inputTokensCostNanodollars": "95200",
+        "outputTokensCostNanodollars": "512500",
+        "totalBackendLatencyMs": "2570"
+      },
+      "modelVersionSlug": "model_version_slug for conversation is DEPRECATED"
+    }
+  ],
+  "results": [
+    {
+      "type": "AGGREGATED",
+      "dictResult": {
+        "reachable": false,
+        "task_id": "GN-B-02",
+        "learnable": false,
+        "constraint_match": 0.3333333333333333,
+        "baseline_return": null,
+        "errors": [
+          "start on an obstacle"
+        ],
+        "error": null,
+        "schema_valid": false,
+        "trained_return": null
+      }
+    }
+  ],
+  "pyRunId": "envforge-gridnav-example-Run #5"
+}

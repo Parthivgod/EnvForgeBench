@@ -1,0 +1,5 @@
+model,n_examples,schema_valid_rate,reachable_rate,learnable_rate,mean_constraint_match
+claude-sonnet-5-default,12,1.0,0.9167,0.0833,1.0
+gemini-3-flash-preview,12,1.0,1.0,0.0,1.0
+gemini-3.1-flash-lite-preview,12,1.0,1.0,0.0,1.0
+gpt-5.4-nano-2026-03-17,12,0.9167,0.8333,0.0833,0.8889
