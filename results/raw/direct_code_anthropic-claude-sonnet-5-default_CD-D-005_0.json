@@ -1,0 +1,59 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-D-005",
+  "family": "collection_delivery",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 27.23
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 8\n        self.action_space = spaces.Discrete(4)\n        # obs: agent_x, agent_y, pkg1_x, pkg1_y, pkg1_picked, pkg1_delivered,\n        #      pkg2_x, pkg2_y, pkg2_picked, pkg2_delivered, carrying_count\n        self.observation_space = spaces.Box(\n            low=-1.0, high=8.0, shape=(11,), dtype=np.float64\n        )\n\n        self.start = (0, 0)\n        self.delivery_point = (7, 7)\n        self.package_locs = [(2, 3), (5, 1)]\n\n        self.step_reward = 0.01\n        self.delivery_bonus = 50.0\n        self.max_steps = 200\n\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        # picked: whether currently carried, delivered: whether already delivered\n        self._picked = [False, False]\n        self._delivered = [False, False]\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = self.step_reward\n        terminated = False\n\n        if 0 <= nx < self.width and 0 <= ny < self.height:\n            self._pos = (nx, ny)\n\n        # Pick up packages if standing on them\n        for i, loc in enumerate(self.package_locs):\n            if (not self._picked[i]) and (not self._delivered[i]) and self._pos == loc:\n                self._picked[i] = True\n\n        # Deliver packages if standing on delivery point while carrying any\n        if self._pos == self.delivery_point:\n            for i in range(len(self.package_locs)):\n                if self._picked[i] and not self._delivered[i]:\n                    self._picked[i] = False\n                    self._delivered[i] = True\n                    reward += self.delivery_bonus\n\n        self._steps += 1\n\n        if all(self._delivered):\n            terminated = True\n\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        p1x, p1y = self.package_locs[0]\n        p2x, p2y = self.package_locs[1]\n        p1_pos = (p1x, p1y) if not (self._picked[0] or self._delivered[0]) else (-1, -1)\n        p2_pos = (p2x, p2y) if not (self._picked[1] or self._delivered[1]) else (-1, -1)\n\n        carrying_count = float(sum(self._picked))\n\n        return np.array(\n            [\n                self._pos[0],\n                self._pos[1],\n                p1_pos[0],\n                p1_pos[1],\n                float(self._picked[0]),\n                float(self._delivered[0]),\n                p2_pos[0],\n                p2_pos[1],\n                float(self._picked[1]),\n                float(self._delivered[1]),\n                carrying_count,\n            ],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      11
+    ]
+  },
+  "validator_errors": []
+}

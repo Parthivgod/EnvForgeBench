@@ -1,0 +1,97 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-D-009",
+  "family": "collection_delivery",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 15000,
+    "baseline_return": -6.889999999999995,
+    "trained_return": -19.5,
+    "baseline_success_rate": 0.1,
+    "trained_success_rate": 0.0,
+    "baseline_episode_length": 48.9,
+    "trained_episode_length": 50.0,
+    "return_improvement": -12.610000000000005,
+    "success_improvement": -0.1,
+    "learning_curve": [
+      {
+        "timestep": 3000.0,
+        "mean_return": 18.800000000000004,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 6000.0,
+        "mean_return": -23.00000000000001,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 9000.0,
+        "mean_return": -19.5,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 12000.0,
+        "mean_return": 18.800000000000004,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 15000.0,
+        "mean_return": -19.5,
+        "success_rate": 0.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "return improvement -12.610 < 1.0; success improvement -0.100 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 26.37
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 5\n        self.action_space = spaces.Discrete(4)\n        # obs: agent_x, agent_y, pkg1_x, pkg1_y, pkg1_collected, pkg2_x, pkg2_y, pkg2_collected\n        self.observation_space = spaces.Box(\n            low=0.0, high=5.0, shape=(8,), dtype=np.float64\n        )\n        self.start = (0, 0)\n        self.packages = [(4, 0), (0, 4)]\n        self.walls = {(2, 2)}\n        self.max_steps = 50\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._collected = [False, False]\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n        reward = -0.1\n        terminated = False\n\n        if 0 <= nx < self.width and 0 <= ny < self.height and (nx, ny) not in self.walls:\n            self._pos = (nx, ny)\n        else:\n            reward -= 0.5\n\n        for i, pkg in enumerate(self.packages):\n            if not self._collected[i] and self._pos == pkg:\n                self._collected[i] = True\n                reward += 5.0\n\n        if all(self._collected):\n            reward += 10.0\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array(\n            [\n                self._pos[0],\n                self._pos[1],\n                self.packages[0][0],\n                self.packages[0][1],\n                float(self._collected[0]),\n                self.packages[1][0],\n                self.packages[1][1],\n                float(self._collected[1]),\n            ],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      8
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": []
+}

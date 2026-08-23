@@ -1,0 +1,59 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-B-007",
+  "family": "collection_delivery",
+  "difficulty_tier": "B",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 21.2
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 8\n        self.action_space = spaces.Discrete(4)\n\n        # Fixed deterministic layout\n        self.start = (4, 4)\n        self.crops = [(1, 1), (2, 5), (5, 2), (6, 6), (3, 4)]\n        self.barn_zone = {(0, 0), (0, 1)}\n        self.num_crops = len(self.crops)\n        self.capacity = 1\n        self.max_steps = 150\n\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n        # obs: agent_x, agent_y, carrying, field_flags(num_crops), stored_count\n        obs_len = 3 + self.num_crops + 1\n        self.observation_space = spaces.Box(\n            low=0.0, high=float(self.width), shape=(obs_len,), dtype=np.float64\n        )\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._carrying = 0\n        self._field = [True] * self.num_crops\n        self._stored = 0\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = -0.1\n        terminated = False\n\n        if 0 <= nx < self.width and 0 <= ny < self.height:\n            self._pos = (nx, ny)\n        else:\n            reward -= 0.5\n\n        # Harvest crop if standing on a field cell with crop and not already carrying\n        if self._carrying < self.capacity:\n            for i, cpos in enumerate(self.crops):\n                if self._field[i] and self._pos == cpos:\n                    self._field[i] = False\n                    self._carrying += 1\n                    reward += 1.0\n                    break\n\n        # Store crop if standing in barn zone while carrying\n        if self._carrying > 0 and self._pos in self.barn_zone:\n            self._stored += self._carrying\n            reward += 5.0 * self._carrying\n            self._carrying = 0\n\n        if self._stored >= self.num_crops:\n            terminated = True\n            reward += 20.0\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        field_flags = [1.0 if f else 0.0 for f in self._field]\n        obs = [\n            float(self._pos[0]),\n            float(self._pos[1]),\n            float(self._carrying),\n        ] + field_flags + [float(self._stored)]\n        return np.array(obs, dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      9
+    ]
+  },
+  "validator_errors": []
+}

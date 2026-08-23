@@ -1,3 +1,6 @@
 arm,difficulty_tier,n,schema_valid_rate,solvable_rate,learnable_rate
-Direct Code,A,3,1.0,1.0,0.6667
-Structured DSL,A,2,1.0,1.0,1.0
+Direct Code,A,30,1.0,0.8333,0.3667
+Direct Code,B,30,1.0,0.4667,0.1
+Direct Code,C,30,1.0,0.5333,0.0
+Direct Code,D,30,1.0,0.6,0.2
+Structured DSL,A,3,1.0,1.0,1.0

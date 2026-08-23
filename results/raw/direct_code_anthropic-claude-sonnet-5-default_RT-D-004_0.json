@@ -1,0 +1,53 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "RT-D-004",
+  "family": "resource_task",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 17.85
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 10\n        self.action_space = spaces.Discrete(4)\n        # obs: [x, y, goal_x, goal_y, recharge_x, recharge_y, battery, recharge_used]\n        self.observation_space = spaces.Box(\n            low=0.0, high=10.0, shape=(8,), dtype=np.float64\n        )\n        self.start = (0, 0)\n        self.goal = (9, 9)\n        self.recharge = (5, 5)\n        self.battery_capacity = 10\n        self.max_steps = 50\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._battery = float(self.battery_capacity)\n        self._recharge_used = False\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        # move only if within bounds\n        if 0 <= nx < self.width and 0 <= ny < self.height:\n            self._pos = (nx, ny)\n\n        self._battery -= 1.0\n        self._steps += 1\n\n        # recharge logic: single use\n        if (not self._recharge_used) and self._pos == self.recharge:\n            self._battery = float(self.battery_capacity)\n            self._recharge_used = True\n\n        reward = 0.0\n        terminated = False\n\n        if self._pos == self.goal:\n            reward = 1.0\n            terminated = True\n\n        battery_dead = self._battery <= 0.0 and not terminated\n        truncated = battery_dead or (self._steps >= self.max_steps and not terminated)\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array(\n            [\n                self._pos[0],\n                self._pos[1],\n                self.goal[0],\n                self.goal[1],\n                self.recharge[0],\n                self.recharge[1],\n                self._battery,\n                1.0 if self._recharge_used else 0.0,\n            ],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      8
+    ]
+  },
+  "validator_errors": []
+}

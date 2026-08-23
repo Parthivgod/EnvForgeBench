@@ -1,0 +1,59 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-D-003",
+  "family": "collection_delivery",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 23.27
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 8\n        self.action_space = spaces.Discrete(4)\n        # obs: agent_x, agent_y, collected1, collected2, collected3\n        self.observation_space = spaces.Box(\n            low=0.0, high=8.0, shape=(5,), dtype=np.float64\n        )\n\n        self.start = (0, 0)\n        # Ordered packages placed so the forced route is long:\n        # nearest package geographically is NOT next in the required order,\n        # forcing a long zig-zag traversal of the grid.\n        self.packages = [\n            (7, 7),  # must be picked 1st (far corner)\n            (0, 7),  # must be picked 2nd (back across the grid)\n            (7, 0),  # must be picked 3rd (across again)\n        ]\n\n        self.step_penalty = -0.05\n        self.pickup_reward = 5.0\n        self.completion_bonus = 10.0\n        self.max_steps = 150\n\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        self._next_idx = 0\n        self._collected = [False, False, False]\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = self.step_penalty\n        terminated = False\n\n        if 0 <= nx < self.width and 0 <= ny < self.height:\n            self._pos = (nx, ny)\n        # if out of bounds, agent stays in place (no extra penalty)\n\n        # Check pickup: only counts if it's the next required package in order\n        if (\n            self._next_idx < len(self.packages)\n            and self._pos == self.packages[self._next_idx]\n        ):\n            self._collected[self._next_idx] = True\n            reward += self.pickup_reward\n            self._next_idx += 1\n            if self._next_idx == len(self.packages):\n                reward += self.completion_bonus\n                terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array(\n            [\n                self._pos[0],\n                self._pos[1],\n                1.0 if self._collected[0] else 0.0,\n                1.0 if self._collected[1] else 0.0,\n                1.0 if self._collected[2] else 0.0,\n            ],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      5
+    ]
+  },
+  "validator_errors": []
+}

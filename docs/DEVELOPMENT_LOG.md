@@ -179,3 +179,93 @@ full local-framework-backed benchmark once Phases 2–4 are done is justified; t
 PoC's cost profile (~1–4 min/model for 12 prompts with RL) suggests 120 prompts ×
 3 arms fits comfortably in a session at 8k smoke-test steps per
 KAGGLE_IMPLEMENTATION_PROMPT §5.
+
+---
+
+## 2026-08-24 — Session 3: Phases 1–9 + Kaggle scale-up (framework completion)
+
+### Phase 1 — COMPLETE (commit 9f23d63)
+- `collection_delivery.py` (interact pickup, ordered targets, delivery zone) and
+  `resource_task.py` (battery, recharge cells, exhaustion termination) templates;
+  composable `ResourceTracker` mixed into all three families (PRD §14).
+- Schema extended: resource_task family consistency rules.
+- Tests: 25 passing (both templates: spaces, semantics, rollouts, determinism,
+  resource overlay on grid_navigation).
+
+### Phase 2 — COMPLETE (commit 1bcde56)
+- Validators: `schema` (error-code taxonomy), `execution` (gym checker +
+  custom), `reachability` (BFS + exact resource-budget search over (cell,
+  budget) states), `termination` (static + dynamic probes), `reward`
+  (heuristic R1–R6, always labeled), `constraints` (deterministic Layer-1
+  checks vs annotations).
+- Known-good/known-bad coverage for every validator (45 tests passing).
+- Fix during testing: reward heuristics now use the family-relevant terminal
+  reward (navigation: goal_reached; collection: successful_delivery) instead
+  of a max() across irrelevant defaults.
+
+### Phase 3 — COMPLETE (commit ced3d94)
+- `rl_eval/ppo.py` (default evaluator, checkpointed learning curve),
+  `dqn.py` (secondary, discrete-only), `metrics.py` (four-condition
+  learnability criterion, frozen structure), `thresholds.py`.
+- `benchmark/v1/benchmark_config.yaml` FROZEN: return improvement ≥ 1.0,
+  success improvement ≥ 0.2, budget 15k–30k steps. Frozen BEFORE any
+  benchmark run; justification recorded in the file.
+- Tests: criterion logic exhaustively (all four conditions + budget range),
+  threshold loading, smoke-run structure (55 passing).
+
+### Phase 4 — COMPLETE (commit 8657320)
+- `benchmark/v1/`: 120 hand-written prompts (3 families × 4 tiers × 10,
+  PRD §11 distribution verified by test), annotations with 13 deterministic
+  constraint keys, authoring script with byte-stable regeneration test.
+- Benchmark v1 frozen (AGENTS.md §7).
+
+### Phase 5 — COMPLETE (commit 45e6fd2)
+- `generation/backends.py` (GeneratorBackend protocol; OpenAI-compatible
+  backend incl. Kaggle Model Proxy `/openapi` normalization; EchoBackend for
+  tests), `prompt_templates.py` (FROZEN v1.0 templates + original few-shots,
+  leakage-tested against benchmark prompts), `structured.py` (Arm B),
+  `direct_code.py` (Arm A; structural check + sandbox gate + gated in-process
+  import), `sandbox.py` (subprocess, wall-clock timeout, scrubbed env; memory
+  limit + network isolation documented as portable-limitations), `repair.py`
+  (Arm C; max 3, full-suite re-validation, regression detection).
+- `taxonomy.py` F1–F16 deterministic labeling.
+- Tests: 82 passing incl. sandbox hostile-code timeout, repair regression,
+  prompt-leakage CI check.
+
+### Phase 6 — in progress (this session)
+- `benchmark/runner.py`: per-(task, arm, model) records per PRD §45; infra
+  errors (auth/quota/rate) re-raised and never recorded as model failures;
+  RL gated on schema+execution+reachability.
+- Pilot caught a runner bug (proxy needs `/openapi` suffix): two affected
+  pilot records removed and documented in `results/processed/exclusions.md`.
+- FULL RUN launched: Arms A–C, anthropic/claude-sonnet-5@default, 15k PPO
+  steps, seed 0, all 120 prompts. Arm A COMPLETE: 120/120 records —
+  structural 100%, execution 100%, solvable 61% (random-probe approximation,
+  Arm A has no DSL layout), learnable 17%. Arms B/C running.
+
+### Kaggle scale-up — in progress
+- Two datasets created: `parthivgod/envforge-bench-core` (envforge package +
+  benchmark runner + shared arm scaffolding, zip-packaged) and
+  `parthivgod/envforge-bench-v1` (prompts + annotations + frozen config).
+- Three thin arm tasks (`envforge-bench-arm-a/b/c`) sharing the single
+  `envforge_kaggle.evaluate_arm` — no per-arm logic drift possible.
+- Debug trail on Kaggle push validation: (1) task names slugified with
+  suffixes → shortened; (2) push-time validation kernels do not mount `-d`
+  datasets at `/kaggle/input/<slug>` — actual mount root discovered via a
+  diagnostic RuntimeError: `/kaggle/input/datasets/…`; discovery rewritten
+  as a recursive walk. Status: iterating on v6.
+- Documented deviations (kaggle/README.md): 8k Kaggle RL budget labeled
+  separately; Arm A uses the shared subprocess sandbox rather than the SDK
+  script runner to keep A/B/C code paths identical.
+
+### Phase 9 artifacts staged (README, full CLI, LICENSE, demo, paper skeleton)
+- `envforge` CLI: validate/evaluate/render + `bench run`/`bench report`.
+- README rewritten (positioning, scope boundaries incl. Arm D exclusion).
+- `demo/app.py` (streamlit, optional), `paper/REPORT.md` (numbers pending
+  full run), MIT LICENSE.
+
+### Phase 7 (fine-tuning) — intentionally NOT started
+Per AGENTS.md §2/§8: out of scope until explicitly requested and gated on a
+real failure taxonomy from Arms A–C.
+
+---

@@ -1,0 +1,103 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-D-007",
+  "family": "collection_delivery",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 15000,
+    "baseline_return": -35.33000000000006,
+    "trained_return": -4.9999999999999805,
+    "baseline_success_rate": 0.3,
+    "trained_success_rate": 0.0,
+    "baseline_episode_length": 128.3,
+    "trained_episode_length": 150.0,
+    "return_improvement": 30.330000000000084,
+    "success_improvement": -0.3,
+    "learning_curve": [
+      {
+        "timestep": 3000.0,
+        "mean_return": -14.999999999999963,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 6000.0,
+        "mean_return": -4.9999999999999805,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 9000.0,
+        "mean_return": -4.9999999999999805,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 12000.0,
+        "mean_return": -4.9999999999999805,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 15000.0,
+        "mean_return": -4.9999999999999805,
+        "success_rate": 0.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "success improvement -0.300 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 27.05
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 8\n        self.action_space = spaces.Discrete(4)\n        # obs: agent_x, agent_y, pkg1, pkg2, pkg3, pkg4 (collected flags)\n        self.observation_space = spaces.Box(\n            low=0.0, high=8.0, shape=(6,), dtype=np.float64\n        )\n\n        self.start = (0, 0)\n        self.exit = (7, 7)\n\n        self.packages = [(1, 1), (2, 5), (5, 2), (6, 6)]\n\n        # shelves (blocking cells) placed in the middle of the warehouse\n        self.shelves = {\n            (3, 1), (3, 2), (3, 3), (3, 4),\n            (4, 3), (4, 4), (4, 5), (4, 6),\n        }\n\n        # hazardous cells located between the shelves and the exit\n        self.hazards = {(5, 5), (5, 6), (6, 4), (6, 5)}\n\n        self.max_steps = 150\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._collected = [False] * len(self.packages)\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = -0.1\n        terminated = False\n\n        valid_move = (\n            0 <= nx < self.width\n            and 0 <= ny < self.height\n            and (nx, ny) not in self.shelves\n        )\n\n        if valid_move:\n            self._pos = (nx, ny)\n        else:\n            reward -= 1.0\n\n        # check hazard\n        if self._pos in self.hazards:\n            reward -= 20.0\n            terminated = True\n\n        # check package pickup\n        if not terminated:\n            for i, pkg in enumerate(self.packages):\n                if not self._collected[i] and self._pos == pkg:\n                    self._collected[i] = True\n                    reward += 5.0\n\n            # check exit\n            if self._pos == self.exit:\n                if all(self._collected):\n                    reward += 20.0\n                terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        flags = [1.0 if c else 0.0 for c in self._collected]\n        return np.array(\n            [self._pos[0], self._pos[1]] + flags, dtype=np.float64\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      6
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": []
+}

@@ -1,0 +1,97 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "RT-D-010",
+  "family": "resource_task",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 15000,
+    "baseline_return": -13.91,
+    "trained_return": 7.8,
+    "baseline_success_rate": 1.0,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 11.0,
+    "trained_episode_length": 12.0,
+    "return_improvement": 21.71,
+    "success_improvement": 0.0,
+    "learning_curve": [
+      {
+        "timestep": 3000.0,
+        "mean_return": -15.0,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 6000.0,
+        "mean_return": 7.8,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 9000.0,
+        "mean_return": 7.8,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 12000.0,
+        "mean_return": 7.8,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 15000.0,
+        "mean_return": 7.8,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "success improvement 0.000 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 80.5
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 7\n        self.action_space = spaces.Discrete(4)\n        # obs: agent_x, agent_y, energy, health, goal_x, goal_y\n        self.observation_space = spaces.Box(0.0, 30.0, shape=(6,), dtype=np.float64)\n\n        self.start = (0, 0)\n        self.goal = (6, 6)\n\n        # fixed layout\n        self.walls = {(3, 3), (2, 5), (5, 2)}\n        self.recharge_cell = (3, 1)\n\n        self.max_energy = 10          # energy at start / after using it up you need a recharge\n        self.refill_energy = 20       # energy granted by the hazardous recharge cell\n        self.start_health = 2         # number of times the agent can survive the hazard\n        self.damage_per_recharge = 1\n\n        self.max_steps = 100\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._energy = float(self.max_energy)\n        self._health = float(self.start_health)\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        reward = -0.1\n        terminated = False\n        info = {}\n\n        # If we already ran out of energy before taking an action, the agent fails.\n        if self._energy <= 0:\n            terminated = True\n            reward = -10.0\n            self._steps += 1\n            truncated = (not terminated) and self._steps >= self.max_steps\n            info[\"reason\"] = \"energy_depleted\"\n            return self._obs(), float(reward), terminated, truncated, info\n\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        if 0 <= nx < self.width and 0 <= ny < self.height and (nx, ny) not in self.walls:\n            self._pos = (nx, ny)\n        else:\n            reward -= 1.0  # bumped into wall/boundary\n\n        # time / movement consumes energy regardless of success\n        self._energy -= 1.0\n\n        # entering the recharge cell is hazardous: refills energy but costs health\n        if self._pos == self.recharge_cell:\n            self._energy = float(self.refill_energy)\n            self._health -= self.damage_per_recharge\n            reward -= 1.0  # risk penalty for using the hazardous recharge\n            if self._health <= 0:\n                terminated = True\n                reward -= 10.0\n                info[\"reason\"] = \"died_at_recharge\"\n                self._steps += 1\n                truncated = (not terminated) and self._steps >= self.max_steps\n                return self._obs(), float(reward), terminated, truncated, info\n\n        if not terminated and self._pos == self.goal:\n            reward += 10.0\n            terminated = True\n            info[\"reason\"] = \"reached_goal\"\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, info\n\n    def _obs(self):\n        return np.array(\n            [\n                self._pos[0],\n                self._pos[1],\n                self._energy,\n                self._health,\n                self.goal[0],\n                self.goal[1],\n            ],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      6
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": []
+}

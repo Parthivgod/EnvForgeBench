@@ -1,0 +1,59 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-B-008",
+  "family": "collection_delivery",
+  "difficulty_tier": "B",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 20.68
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = 8\n        self.height = 8\n        self.start = (0, 0)\n        self.mailroom = (7, 7)\n        self.letters = [(1, 1), (3, 5), (5, 2), (6, 6), (2, 7)]\n        self.num_letters = len(self.letters)\n        self.capacity = 3\n        self.max_steps = 150\n\n        self.action_space = spaces.Discrete(4)\n        # obs: agent_x, agent_y, carrying_count, letter_status(0=on grid,1=carried,2=delivered) * num_letters\n        obs_len = 3 + self.num_letters\n        self.observation_space = spaces.Box(\n            low=0.0, high=float(max(self.width, self.height, 2)),\n            shape=(obs_len,), dtype=np.float64\n        )\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._letter_status = np.zeros(self.num_letters, dtype=np.float64)\n        self._carrying = 0\n        self._delivered = 0\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = -0.1\n        terminated = False\n\n        if 0 <= nx < self.width and 0 <= ny < self.height:\n            self._pos = (nx, ny)\n        else:\n            reward -= 1.0\n\n        # pickup logic\n        for i, letter_pos in enumerate(self.letters):\n            if (self._letter_status[i] == 0.0 and self._pos == letter_pos\n                    and self._carrying < self.capacity):\n                self._letter_status[i] = 1.0\n                self._carrying += 1\n                reward += 2.0\n\n        # delivery logic\n        if self._pos == self.mailroom and self._carrying > 0:\n            for i in range(self.num_letters):\n                if self._letter_status[i] == 1.0:\n                    self._letter_status[i] = 2.0\n                    self._delivered += 1\n                    reward += 5.0\n            self._carrying = 0\n\n        if self._delivered == self.num_letters:\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array(\n            [self._pos[0], self._pos[1], self._carrying] + list(self._letter_status),\n            dtype=np.float64\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      8
+    ]
+  },
+  "validator_errors": []
+}

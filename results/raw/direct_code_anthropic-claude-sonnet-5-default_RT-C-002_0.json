@@ -1,0 +1,97 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "RT-C-002",
+  "family": "resource_task",
+  "difficulty_tier": "C",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 15000,
+    "baseline_return": -15.329999999999998,
+    "trained_return": -11.0,
+    "baseline_success_rate": 1.0,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 13.3,
+    "trained_episode_length": 10.0,
+    "return_improvement": 4.329999999999998,
+    "success_improvement": 0.0,
+    "learning_curve": [
+      {
+        "timestep": 3000.0,
+        "mean_return": -11.0,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 6000.0,
+        "mean_return": -11.0,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 9000.0,
+        "mean_return": -11.0,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 12000.0,
+        "mean_return": -11.0,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 15000.0,
+        "mean_return": -11.0,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "success improvement 0.000 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 34.61
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 12\n        self.action_space = spaces.Discrete(4)\n        # obs: [x, y, battery, goal_x, goal_y]\n        self.observation_space = spaces.Box(\n            low=0.0, high=20.0, shape=(5,), dtype=np.float64\n        )\n\n        self.start = (0, 0)\n        self.goal = (11, 11)\n\n        # 14 fixed walls forming a layout that forces routing via recharge cells\n        self.obstacles = {\n            (1, 3), (2, 3), (3, 3), (4, 3),\n            (4, 4), (4, 5), (4, 6), (4, 7),\n            (7, 8), (7, 7), (7, 6), (7, 5),\n            (9, 2), (9, 1),\n        }\n\n        # 4 recharge cells placed strategically along a viable path\n        self.recharge_cells = {(2, 2), (5, 8), (8, 4), (10, 10)}\n\n        self.max_battery = 20.0\n        self.step_cost = 2.0\n        self.max_steps = 200\n\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._battery = self.max_battery\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = -0.1\n        terminated = False\n\n        valid_move = (\n            0 <= nx < self.width\n            and 0 <= ny < self.height\n            and (nx, ny) not in self.obstacles\n        )\n\n        if valid_move:\n            self._pos = (nx, ny)\n        else:\n            reward -= 1.0\n\n        # battery drains each step regardless of collision\n        self._battery -= self.step_cost\n\n        if self._pos in self.recharge_cells:\n            self._battery = self.max_battery\n\n        self._battery = float(np.clip(self._battery, 0.0, self.max_battery))\n\n        if self._pos == self.goal:\n            reward += 10.0\n            terminated = True\n        elif self._battery <= 0.0:\n            reward -= 10.0\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array(\n            [\n                self._pos[0],\n                self._pos[1],\n                self._battery,\n                self.goal[0],\n                self.goal[1],\n            ],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      5
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": []
+}

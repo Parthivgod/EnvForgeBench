@@ -1,0 +1,59 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-C-008",
+  "family": "collection_delivery",
+  "difficulty_tier": "C",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 23.79
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 9\n        self.action_space = spaces.Discrete(4)\n        # observation: agent_x, agent_y, 5 binary \"collected\" flags\n        low = np.array([0, 0, 0, 0, 0, 0, 0], dtype=np.float32)\n        high = np.array([8, 8, 1, 1, 1, 1, 1], dtype=np.float32)\n        self.observation_space = spaces.Box(low, high, dtype=np.float32)\n\n        self.start = (0, 0)\n        self.delivery_zone = (4, 4)\n\n        # 9 fixed walls, deterministic layout\n        self.walls = {\n            (1, 1), (1, 7), (2, 4), (3, 2), (4, 6),\n            (5, 1), (5, 7), (6, 3), (7, 5)\n        }\n\n        # 5 fixed packages\n        self.packages = [(0, 4), (4, 0), (8, 4), (4, 8), (2, 6)]\n\n        self.max_steps = 300\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n        self.step_penalty = -0.05\n        self.collision_penalty = -0.2\n        self.pickup_reward = 2.0\n        self.delivery_reward = 15.0\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._collected = [False] * len(self.packages)\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = self.step_penalty\n        terminated = False\n\n        valid_move = (\n            0 <= nx < self.width\n            and 0 <= ny < self.height\n            and (nx, ny) not in self.walls\n        )\n\n        if valid_move:\n            self._pos = (nx, ny)\n        else:\n            reward += self.collision_penalty\n\n        # check package pickup\n        for i, pkg in enumerate(self.packages):\n            if not self._collected[i] and self._pos == pkg:\n                self._collected[i] = True\n                reward += self.pickup_reward\n\n        # check delivery\n        if self._pos == self.delivery_zone and all(self._collected):\n            reward += self.delivery_reward\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        flags = [1.0 if c else 0.0 for c in self._collected]\n        return np.array(\n            [self._pos[0], self._pos[1]] + flags, dtype=np.float32\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": false,
+    "action_n": 4,
+    "obs_shape": [
+      7
+    ]
+  },
+  "validator_errors": []
+}

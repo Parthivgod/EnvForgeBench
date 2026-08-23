@@ -15,6 +15,7 @@ must be labeled "learnability @ 8k steps (Kaggle budget)".
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import sys
 import zipfile
@@ -32,53 +33,73 @@ KAGGLE_THRESHOLDS_DICT = {
 }
 
 
+def _walk_input_files(max_depth: int = 5) -> list[pathlib.Path]:
+    """Recursively list files under any plausible Kaggle input root."""
+    seen: list[pathlib.Path] = []
+    for base in ("/kaggle/input", "../input", "input", ".", ".."):
+        root = pathlib.Path(base)
+        if not root.is_dir():
+            continue
+        base_depth = len(root.resolve().parts)
+        for current, _dirs, files in os.walk(root):
+            depth = len(pathlib.Path(current).resolve().parts) - base_depth
+            if depth > max_depth:
+                continue
+            for name in files:
+                seen.append(pathlib.Path(current) / name)
+    return seen
+
+
 def install_core() -> None:
     """Locate the attached envforge-bench-core dataset and import envforge.
 
-    Handles both layouts: an unzipped ``envforge/`` package directory, or an
-    ``envforge.zip`` (unpacked into a working directory).
+    Robust to Kaggle's mounting layout (observed: /kaggle/input/datasets/...)
+    — walks the input roots looking for either an unpacked ``envforge/``
+    package or ``envforge.zip``.
     """
-    candidates = ["/kaggle/input", "../input", "input", "."]
-    for base in candidates:
-        root = pathlib.Path(base)
-        if not root.exists():
-            continue
-        for dataset_dir in root.iterdir():
-            if not dataset_dir.is_dir():
-                continue
-            if (dataset_dir / "envforge" / "dsl").is_dir():
-                sys.path.insert(0, str(dataset_dir))
-                return
-            zip_path = dataset_dir / "envforge.zip"
-            if zip_path.exists():
-                target = pathlib.Path("/kaggle/working/envforge_core")
-                if not (target / "envforge" / "dsl").exists():
-                    with zipfile.ZipFile(zip_path) as zf:
-                        zf.extractall(target)
-                sys.path.insert(0, str(target))
-                return
+    import tempfile
+
+    for candidate in _walk_input_files():
+        if candidate.name == "envforge.zip":
+            target = pathlib.Path(tempfile.gettempdir()) / "envforge_core"
+            if not (target / "envforge" / "dsl").exists():
+                with zipfile.ZipFile(candidate) as zf:
+                    zf.extractall(target)
+            sys.path.insert(0, str(target))
+            return
+    # unzipped layout: a directory named envforge containing dsl/
+    for base in ("/kaggle/input", "../input", "input"):
+        for candidate in pathlib.Path(base).rglob("envforge/dsl"):
+            sys.path.insert(0, str(candidate.parent.parent))
+            return
+    listing = [str(p) for p in _walk_input_files()[:40]]
     raise FileNotFoundError(
-        "envforge-bench-core dataset not attached (expected /kaggle/input/"
-        "envforge-bench-core containing envforge/ or envforge.zip)"
+        "envforge-bench-core dataset not found; input files seen: "
+        f"{listing}"
     )
 
 
 def load_benchmark_files() -> tuple[list[dict], dict[str, dict]]:
     """Load prompts + annotations from the attached envforge-bench-v1 dataset."""
-    for base in ("/kaggle/input", "../input", "input", "."):
-        root = pathlib.Path(base)
-        for dataset_dir in root.glob("*envforge-bench-v1*"):
-            prompts_file = dataset_dir / "prompts.jsonl"
-            if prompts_file.exists():
-                prompts = [json.loads(line) for line in prompts_file
-                           .read_text(encoding="utf-8").splitlines() if line.strip()]
-                annotations = {
-                    json.loads(line)["id"]: json.loads(line)
-                    for line in (dataset_dir / "annotations.jsonl")
-                    .read_text(encoding="utf-8").splitlines() if line.strip()
-                }
-                return prompts, annotations
-    raise FileNotFoundError("envforge-bench-v1 dataset not attached")
+    for prompts_file in _walk_input_files():
+        if prompts_file.name != "prompts.jsonl":
+            continue
+        dataset_dir = prompts_file.parent
+        annotations_file = dataset_dir / "annotations.jsonl"
+        if not annotations_file.exists():
+            continue
+        prompts = [json.loads(line) for line in prompts_file
+                   .read_text(encoding="utf-8").splitlines() if line.strip()]
+        annotations = {
+            json.loads(line)["id"]: json.loads(line)
+            for line in annotations_file
+            .read_text(encoding="utf-8").splitlines() if line.strip()
+        }
+        return prompts, annotations
+    raise FileNotFoundError(
+        "envforge-bench-v1 dataset (prompts.jsonl + annotations.jsonl) "
+        "not found"
+    )
 
 
 class KbenchBackend:
@@ -103,10 +124,9 @@ def evaluate_arm(arm: str, llm, limit: int | None = None,
     """
     import numpy as np
 
+    install_core()
     from benchmark.runner import run_one, save_record  # type: ignore
     from envforge.rl_eval.thresholds import thresholds_from_dict
-
-    install_core()
     prompts, annotations = load_benchmark_files()
     if subset:
         prompts = [p for p in prompts if p["id"] in subset]

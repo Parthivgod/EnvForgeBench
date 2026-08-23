@@ -13,12 +13,15 @@ import kaggle_benchmarks as kbench
 
 ARM = "direct_code"
 
-# bootstrap: make the shared core dataset importable
+# bootstrap: make the shared core dataset importable. Kaggle mounts task
+# datasets under /kaggle/input/datasets/... in benchmark kernels.
 import pathlib  # noqa: E402
 import sys  # noqa: E402
 
-for _base in ("/kaggle/input", "../input", "input", "."):
-    for _dir in pathlib.Path(_base).glob("*envforge-bench-core*"):
+for _base in ("/kaggle/input/datasets", "/kaggle/input", "../input/datasets",
+              "../input", "input", "."):
+    for _dir in list(pathlib.Path(_base).glob("*/")) + list(
+            pathlib.Path(_base).glob("*/*")):
         if (_dir / "envforge_kaggle.py").exists():
             sys.path.insert(0, str(_dir))
 
