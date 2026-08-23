@@ -1,0 +1,97 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-A-005",
+  "family": "collection_delivery",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 15000,
+    "baseline_return": 3.1299999999999857,
+    "trained_return": 29.2,
+    "baseline_success_rate": 0.8,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 72.7,
+    "trained_episode_length": 8.0,
+    "return_improvement": 26.070000000000014,
+    "success_improvement": 0.19999999999999996,
+    "learning_curve": [
+      {
+        "timestep": 3000.0,
+        "mean_return": -9.99999999999998,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 6000.0,
+        "mean_return": 29.2,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 9000.0,
+        "mean_return": 29.2,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 12000.0,
+        "mean_return": 29.2,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 15000.0,
+        "mean_return": 29.2,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "success improvement 0.200 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 28.66
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 5\n        self.action_space = spaces.Discrete(4)\n        self.observation_space = spaces.Box(0.0, 5.0, shape=(7,), dtype=np.float64)\n\n        self.start = (0, 0)\n        self.package_loc = (2, 2)\n        self.dropoff_loc = (4, 4)\n\n        self.max_steps = 100\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._carrying = False\n        self._picked_up = False\n        self._delivered = False\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = -0.1\n        terminated = False\n\n        if 0 <= nx < self.width and 0 <= ny < self.height:\n            self._pos = (nx, ny)\n        else:\n            reward -= 1.0\n\n        if not self._picked_up and self._pos == self.package_loc:\n            self._picked_up = True\n            self._carrying = True\n            reward += 5.0\n\n        if self._carrying and self._pos == self.dropoff_loc:\n            self._carrying = False\n            self._delivered = True\n            reward += 25.0\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array(\n            [\n                self._pos[0],\n                self._pos[1],\n                1.0 if self._carrying else 0.0,\n                self.package_loc[0],\n                self.package_loc[1],\n                self.dropoff_loc[0],\n                self.dropoff_loc[1],\n            ],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      7
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": []
+}

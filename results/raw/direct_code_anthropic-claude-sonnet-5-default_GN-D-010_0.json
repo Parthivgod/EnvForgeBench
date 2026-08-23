@@ -1,0 +1,59 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-D-010",
+  "family": "grid_navigation",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 26.91
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 8\n        self.action_space = spaces.Discrete(4)\n        self.observation_space = spaces.Box(0.0, 8.0, shape=(4,), dtype=np.float64)\n        self.start = (0, 0)\n        self.goal = (7, 7)\n\n        # Walls forming a narrow pocket around the goal:\n        # goal (7,7) only reachable via entrance cell (6,7),\n        # which itself is only reachable from (5,7).\n        pocket_walls = {(7, 6), (6, 6)}\n\n        # 10 additional walls scattered elsewhere in the grid,\n        # placed so the map remains fully solvable.\n        other_walls = {\n            (1, 1), (2, 3), (3, 5), (4, 2), (2, 6),\n            (3, 1), (5, 3), (1, 4), (4, 5), (0, 5),\n        }\n\n        self.obstacles = pocket_walls | other_walls\n        # safety: ensure start/goal/entrance are never walls\n        self.obstacles.discard(self.start)\n        self.obstacles.discard(self.goal)\n        self.obstacles.discard((5, 7))\n        self.obstacles.discard((6, 7))\n\n        self.max_steps = 200\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n        reward = -0.1\n        terminated = False\n        if 0 <= nx < self.width and 0 <= ny < self.height and (nx, ny) not in self.obstacles:\n            self._pos = (nx, ny)\n        else:\n            reward -= 1.0\n        if self._pos == self.goal:\n            reward += 10.0\n            terminated = True\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array(\n            [self._pos[0], self._pos[1], self.goal[0], self.goal[1]],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      4
+    ]
+  },
+  "validator_errors": []
+}

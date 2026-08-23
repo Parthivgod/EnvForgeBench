@@ -1,0 +1,59 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-A-008",
+  "family": "collection_delivery",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 21.75
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 8\n        self.action_space = spaces.Discrete(4)\n        # obs: agent(2), depot(2), carried_count(1), delivered_count(1), 4 packages*(x,y,status)=12\n        self.observation_space = spaces.Box(\n            low=0.0, high=8.0, shape=(18,), dtype=np.float64\n        )\n\n        self.start = (0, 0)\n        self.depot = (7, 7)\n        self.walls = {(1, 1), (2, 3), (4, 4), (5, 2), (6, 6)}\n        self.package_positions = [(1, 4), (3, 1), (5, 5), (6, 2)]\n        self.max_steps = 200\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        # status: 0 = waiting, 1 = carried, 2 = delivered\n        self._package_status = [0, 0, 0, 0]\n        self._carried = 0\n        self._delivered = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n        reward = -0.05\n        terminated = False\n\n        if 0 <= nx < self.width and 0 <= ny < self.height and (nx, ny) not in self.walls:\n            self._pos = (nx, ny)\n        else:\n            reward -= 1.0\n\n        # check pickup\n        for i, ppos in enumerate(self.package_positions):\n            if self._package_status[i] == 0 and self._pos == ppos:\n                self._package_status[i] = 1\n                self._carried += 1\n                reward += 3.0\n\n        # check delivery\n        if self._pos == self.depot and self._carried > 0:\n            for i in range(len(self._package_status)):\n                if self._package_status[i] == 1:\n                    self._package_status[i] = 2\n                    self._delivered += 1\n                    reward += 20.0\n            self._carried = 0\n\n        if self._delivered == len(self.package_positions):\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        packages_flat = []\n        for i, ppos in enumerate(self.package_positions):\n            packages_flat.extend([float(ppos[0]), float(ppos[1]), float(self._package_status[i])])\n        obs = [\n            float(self._pos[0]), float(self._pos[1]),\n            float(self.depot[0]), float(self.depot[1]),\n            float(self._carried), float(self._delivered)\n        ] + packages_flat\n        return np.array(obs, dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      18
+    ]
+  },
+  "validator_errors": []
+}

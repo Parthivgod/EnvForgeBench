@@ -1,0 +1,59 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-B-003",
+  "family": "collection_delivery",
+  "difficulty_tier": "B",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 18.62
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 8\n        self.action_space = spaces.Discrete(4)\n        # obs: agent_x, agent_y, carrying_flag,\n        # box1_x, box1_y, box2_x, box2_y, box3_x, box3_y (-1,-1 if not on ground),\n        # mailbox_x, mailbox_y\n        self.observation_space = spaces.Box(\n            low=-1.0, high=8.0, shape=(11,), dtype=np.float64\n        )\n\n        self.start = (0, 0)\n        self.mailbox = (7, 7)\n        self.furniture = {(1, 1), (2, 2), (3, 4), (5, 5), (6, 2)}\n        self.box_locations = [(2, 5), (5, 1), (6, 4)]\n        self.num_boxes = len(self.box_locations)\n        self.max_steps = 200\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        self._carrying = -1  # index of box being carried, -1 if none\n        # status: 0 = on ground, 1 = carried, 2 = delivered\n        self._box_status = [0 for _ in range(self.num_boxes)]\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = -0.1\n        terminated = False\n\n        if (0 <= nx < self.width and 0 <= ny < self.height\n                and (nx, ny) not in self.furniture):\n            self._pos = (nx, ny)\n        else:\n            reward -= 1.0\n\n        # automatic pickup\n        if self._carrying == -1:\n            for i, loc in enumerate(self.box_locations):\n                if self._box_status[i] == 0 and self._pos == loc:\n                    self._carrying = i\n                    self._box_status[i] = 1\n                    reward += 5.0\n                    break\n\n        # automatic delivery\n        if self._carrying != -1 and self._pos == self.mailbox:\n            self._box_status[self._carrying] = 2\n            self._carrying = -1\n            reward += 10.0\n\n        if all(s == 2 for s in self._box_status):\n            terminated = True\n            reward += 20.0\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        obs = [float(self._pos[0]), float(self._pos[1]), float(1 if self._carrying != -1 else 0)]\n        for i, loc in enumerate(self.box_locations):\n            if self._box_status[i] == 0:\n                obs.extend([float(loc[0]), float(loc[1])])\n            else:\n                obs.extend([-1.0, -1.0])\n        obs.extend([float(self.mailbox[0]), float(self.mailbox[1])])\n        return np.array(obs, dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      11
+    ]
+  },
+  "validator_errors": []
+}

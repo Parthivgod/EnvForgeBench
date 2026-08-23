@@ -1,0 +1,101 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-A-007",
+  "family": "collection_delivery",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": true
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 15000,
+    "baseline_return": -22.42000000000007,
+    "trained_return": 18.800000000000004,
+    "baseline_success_rate": 0.4,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 130.2,
+    "trained_episode_length": 12.0,
+    "return_improvement": 41.22000000000007,
+    "success_improvement": 0.6,
+    "learning_curve": [
+      {
+        "timestep": 3000.0,
+        "mean_return": -9.99999999999998,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 6000.0,
+        "mean_return": 18.800000000000004,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 9000.0,
+        "mean_return": 18.800000000000004,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 12000.0,
+        "mean_return": 18.800000000000004,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 15000.0,
+        "mean_return": 18.800000000000004,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": true,
+    "learnability_reason": "measurable learning under the fixed budget (smoke test)",
+    "exploit_suspected": false
+  },
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 27.92
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 6\n        self.action_space = spaces.Discrete(4)\n        # obs: agent_x, agent_y, red_x, red_y, blue_x, blue_y, depot_x, depot_y, red_picked, blue_picked\n        self.observation_space = spaces.Box(\n            low=0.0, high=6.0, shape=(10,), dtype=np.float64\n        )\n\n        self.start = (0, 0)\n        self.red_pos = (2, 2)\n        self.blue_pos = (4, 1)\n        self.depot = (5, 5)\n\n        self.max_steps = 150\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._red_picked = False\n        self._blue_picked = False\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = -0.1\n        terminated = False\n\n        if 0 <= nx < self.width and 0 <= ny < self.height:\n            self._pos = (nx, ny)\n        else:\n            reward -= 1.0\n\n        # Pickup logic: red must be picked before blue\n        if not self._red_picked and self._pos == self.red_pos:\n            self._red_picked = True\n            reward += 5.0\n        elif self._red_picked and not self._blue_picked and self._pos == self.blue_pos:\n            self._blue_picked = True\n            reward += 5.0\n\n        # Delivery logic\n        if self._red_picked and self._blue_picked and self._pos == self.depot:\n            reward += 10.0\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array(\n            [\n                self._pos[0],\n                self._pos[1],\n                self.red_pos[0],\n                self.red_pos[1],\n                self.blue_pos[0],\n                self.blue_pos[1],\n                self.depot[0],\n                self.depot[1],\n                float(self._red_picked),\n                float(self._blue_picked),\n            ],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      10
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": []
+}

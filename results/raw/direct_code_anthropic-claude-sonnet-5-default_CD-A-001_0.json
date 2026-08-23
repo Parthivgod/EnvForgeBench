@@ -1,0 +1,97 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-A-001",
+  "family": "collection_delivery",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 15000,
+    "baseline_return": 0.18000000000000593,
+    "trained_return": -4.999999999999991,
+    "baseline_success_rate": 0.1,
+    "trained_success_rate": 0.0,
+    "baseline_episode_length": 96.4,
+    "trained_episode_length": 100.0,
+    "return_improvement": -5.179999999999997,
+    "success_improvement": -0.1,
+    "learning_curve": [
+      {
+        "timestep": 3000.0,
+        "mean_return": -4.99999999999999,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 6000.0,
+        "mean_return": -4.99999999999999,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 9000.0,
+        "mean_return": -4.99999999999999,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 12000.0,
+        "mean_return": -4.99999999999999,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 15000.0,
+        "mean_return": -4.99999999999999,
+        "success_rate": 0.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "return improvement -5.180 < 1.0; success improvement -0.100 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 27.2
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 5\n        # 0: up, 1: down, 2: left, 3: right, 4: interact\n        self.action_space = spaces.Discrete(5)\n        self.observation_space = spaces.Box(\n            low=-1.0, high=5.0, shape=(5,), dtype=np.float64\n        )\n        self.start = (0, 0)\n        self.package_loc = (2, 2)\n        self.goal = (4, 4)\n        self.max_steps = 100\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._carrying = False\n        self._picked_up = False\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        action = int(action)\n        reward = -0.05\n        terminated = False\n\n        if action in (0, 1, 2, 3):\n            dx, dy = self._moves[action]\n            x, y = self._pos\n            nx, ny = x + dx, y + dy\n            if 0 <= nx < self.width and 0 <= ny < self.height:\n                self._pos = (nx, ny)\n        elif action == 4:\n            if (not self._carrying) and (not self._picked_up) and self._pos == self.package_loc:\n                self._carrying = True\n                self._picked_up = True\n                reward += 5.0\n\n        if self._carrying and self._pos == self.goal:\n            reward += 25.0\n            self._carrying = False\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        if self._picked_up:\n            px, py = -1.0, -1.0\n        else:\n            px, py = float(self.package_loc[0]), float(self.package_loc[1])\n        return np.array(\n            [\n                float(self._pos[0]),\n                float(self._pos[1]),\n                1.0 if self._carrying else 0.0,\n                px,\n                py,\n            ],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 5,
+    "obs_shape": [
+      5
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": []
+}

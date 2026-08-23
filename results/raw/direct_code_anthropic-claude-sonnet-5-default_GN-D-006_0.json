@@ -1,0 +1,95 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-D-006",
+  "family": "grid_navigation",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": true
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 15000,
+    "baseline_return": -3.915000000000004,
+    "trained_return": 9.7,
+    "baseline_success_rate": 0.5,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 42.3,
+    "trained_episode_length": 6.0,
+    "return_improvement": 13.615000000000004,
+    "success_improvement": 0.5,
+    "learning_curve": [
+      {
+        "timestep": 3000.0,
+        "mean_return": 9.7,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 6000.0,
+        "mean_return": 9.7,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 9000.0,
+        "mean_return": 9.7,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 12000.0,
+        "mean_return": 9.7,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 15000.0,
+        "mean_return": 9.7,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": true,
+    "learnability_reason": "measurable learning under the fixed budget (smoke test)",
+    "exploit_suspected": false
+  },
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 22.28
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 4\n        self.action_space = spaces.Discrete(4)\n        self.observation_space = spaces.Box(0.0, 4.0, shape=(4,), dtype=np.float64)\n        self.start = (0, 0)\n        self.goal = (3, 3)\n        self.obstacles = {(1, 1)}\n        self.max_steps = 50\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n        reward = -0.05\n        terminated = False\n        if 0 <= nx < self.width and 0 <= ny < self.height and (nx, ny) not in self.obstacles:\n            self._pos = (nx, ny)\n        else:\n            reward -= 0.5\n        if self._pos == self.goal:\n            reward += 10.0\n            terminated = True\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array([self._pos[0], self._pos[1], self.goal[0], self.goal[1]], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      4
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": []
+}

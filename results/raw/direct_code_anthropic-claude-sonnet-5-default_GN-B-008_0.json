@@ -1,0 +1,59 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-B-008",
+  "family": "grid_navigation",
+  "difficulty_tier": "B",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 8.05
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 8\n        self.action_space = spaces.Discrete(4)\n        self.observation_space = spaces.Box(0.0, 8.0, shape=(4,), dtype=np.float64)\n        self.start = (0, 0)\n        self.goal = (7, 7)  # the gazebo\n\n        # Bushes arranged so the agent must wind along a garden path\n        self.obstacles = {\n            (1, 0), (1, 1), (1, 2), (1, 3), (1, 4),\n            (3, 7), (3, 6), (3, 5), (3, 4), (3, 3),\n            (5, 0), (5, 1), (5, 2), (5, 3), (5, 4),\n            (6, 6), (7, 6),\n        }\n        self.max_steps = 150\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n        reward = -0.1\n        terminated = False\n\n        if 0 <= nx < self.width and 0 <= ny < self.height and (nx, ny) not in self.obstacles:\n            self._pos = (nx, ny)\n        else:\n            reward -= 1.0\n\n        if self._pos == self.goal:\n            reward += 10.0\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array(\n            [self._pos[0], self._pos[1], self.goal[0], self.goal[1]],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      4
+    ]
+  },
+  "validator_errors": []
+}

@@ -1,0 +1,10 @@
+{
+  "title": "envforge-bench-v1",
+  "id": "parthivgod/envforge-bench-v1",
+  "licenses": [
+    {
+      "name": "MIT"
+    }
+  ],
+  "private": true
+}

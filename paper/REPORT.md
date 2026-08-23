@@ -1,0 +1,131 @@
+# EnvForge-Bench: Benchmarking LLMs as Reinforcement Learning Environment Designers
+
+**Technical report — v1.0 (draft; numbers finalized from `results/raw/` after
+the full Arms A–C run; every reported figure regenerates via
+`python experiments/aggregate.py`)**
+
+## 1. Abstract
+
+Plausible Gymnasium code is not a good RL environment. EnvForge-Bench is an
+open-source benchmark and evaluation framework that measures whether LLMs
+can translate natural-language task descriptions into RL environments that
+are structurally valid, executable, solvable, semantically aligned, and
+*empirically learnable* under a fixed RL budget. Across three generation
+arms — direct code generation, structured DSL generation, and DSL generation
+with validator-driven repair — evaluated on a frozen 120-prompt benchmark
+spanning three grid-world task families and four difficulty tiers, the
+framework separates these properties and reports where models fail, with a
+deterministic 16-category failure taxonomy.
+
+## 2. Introduction
+
+Designing an RL environment requires correctly formulating state, actions,
+transitions, rewards, termination, and solvability. Code-generation metrics
+stop at "does it run." EnvForge-Bench treats environment generation as a
+*problem-formulation and evaluation* problem: generated designs pass
+through a deterministic validation pipeline and an empirical RL smoke test
+before any success is claimed.
+
+## 3. Problem definition
+
+Natural-language task → LLM environment design → EnvForge DSL (Arms B/C) or
+raw Gymnasium code (Arm A) → structural validation → compilation →
+execution + reachability + reward/termination diagnostics → PPO smoke test
+→ failure classification → optional repair → benchmark record.
+
+## 4. The EnvForge DSL
+
+A typed, versioned JSON specification (Pydantic v2) covering three
+families — Grid Navigation, Collection & Delivery, Resource-Constrained —
+with composable resource constraints. Restricted by construction: no raw
+code, shell commands, import strings, or arbitrary expressions are
+representable. A spec plus seed compiles deterministically to a Gymnasium
+environment via controlled templates.
+
+## 5. Benchmark design
+
+120 hand-written prompts: 3 families × 4 tiers (explicit, underspecified,
+constraint-heavy, design-trap) × 10. Each prompt carries machine-readable
+constraint annotations enabling deterministic semantic checks (PRD §25
+Layer 1); no LLM judge is used in the deterministic pipeline.
+
+## 6. Validation framework
+
+- **Schema** (pre-execution): typed field/range/consistency checks with
+  stable error codes.
+- **Execution**: Gymnasium API conformance, reproducible seeding, bounded
+  rollouts, finiteness.
+- **Reachability**: BFS solvability before any RL compute; exact
+  resource-budget feasibility via (cell, budget) search.
+- **Termination**: static + dynamic probes for impossible/immediate/
+  unbounded termination.
+- **Reward analyzer**: heuristic diagnostics R1–R7 — labeled as heuristic
+  diagnostics everywhere, never presented as proofs.
+
+## 7. RL evaluation
+
+PPO smoke test (default) and DQN (secondary) under a frozen budget
+(15k–30k timesteps locally; 8k on Kaggle, labeled separately). An
+environment shows *measurable learning under budget* when the frozen
+criterion's four conditions hold (RESEARCH_FREEZE §4). No convergence or
+learnability-proof claims are made.
+
+## 8. Generation arms
+
+| Arm | Input | Output |
+|---|---|---|
+| A — Direct Code | raw task prompt | Gymnasium Python (sandboxed subprocess first contact) |
+| B — Structured DSL | prompt + schema description + frozen few-shot | EnvForge DSL |
+| C — DSL + Repair | Arm B + structured validator errors, max 3 repairs, full-suite re-validation | EnvForge DSL |
+
+## 9. Experimental setup
+
+Model: anthropic/claude-sonnet-5@default via the Kaggle Model Proxy
+(OpenAI-compatible backend; model-swappable). Decoding: server defaults
+(proxy does not support temperature), seed fixed. Prompt templates frozen
+at version 1.0 before the run. RL: PPO, 15,000 timesteps, frozen
+thresholds (return improvement ≥ 1.0; success improvement ≥ 0.2).
+
+## 10. Quantitative results
+
+*(Regenerated from results/raw/ via experiments/aggregate.py — placeholder
+table below is filled by the final run; see results/processed/.)*
+
+| Method | Schema Valid | Executes | Solvable | Constraint Match | Learnable |
+|---|---:|---:|---:|---:|---:|
+| Direct Code | TBD | TBD | TBD | n/a | TBD |
+| Structured DSL | TBD | TBD | TBD | TBD | TBD |
+| DSL + Repair | TBD | TBD | TBD | TBD | TBD |
+
+## 11. Failure taxonomy
+
+Deterministic labels F1–F16 (envforge/taxonomy.py) derived from validator
+outcomes; distribution in results/processed/failure_taxonomy.csv.
+
+## 12. Qualitative case studies
+
+See paper/notes/case_studies.md (five studies per PRD §36).
+
+## 13. Discussion & limitations
+
+- The RL smoke test is a proxy: short budgets make "unlearnable-in-budget"
+  a budget-relative statement, labeled as such.
+- The reward analyzer is heuristic; findings are advisory diagnostics.
+- Arm A lacks deterministic constraint checks (no DSL to check against) —
+  reported as n/a rather than approximated.
+- Arm A sandboxing on Windows: subprocess + timeout + scrubbed
+  environment; portable memory limits and network isolation are not
+  claimed.
+
+## 14. Reproducibility
+
+Everything regenerates from the repo: `pytest` (deterministic suite),
+`python experiments/run_all_arms.py --all --model <slug>` (benchmark),
+`python experiments/aggregate.py` (tables + figures). Raw per-example
+JSON is append-only under results/raw/.
+
+## 15. Conclusion
+
+EnvForge-Bench turns "can an LLM write an RL environment?" into a set of
+separable, measurable questions — and the answers differ dramatically
+across them.

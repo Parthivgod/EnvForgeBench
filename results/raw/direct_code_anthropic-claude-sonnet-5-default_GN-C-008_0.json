@@ -1,0 +1,59 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-C-008",
+  "family": "grid_navigation",
+  "difficulty_tier": "C",
+  "method": "direct_code",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 11.94
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = self.height = 9\n        self.action_space = spaces.Discrete(4)\n        # obs: agent_x, agent_y, cp1_visited, cp2_visited, cp3_visited, exit_x, exit_y\n        self.observation_space = spaces.Box(\n            low=np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float64),\n            high=np.array([9.0, 9.0, 1.0, 1.0, 1.0, 9.0, 9.0], dtype=np.float64),\n            shape=(7,),\n            dtype=np.float64,\n        )\n\n        self.start = (0, 0)\n        self.exit = (8, 8)\n\n        self.checkpoints = [(2, 6), (6, 2), (4, 4)]\n\n        self.walls = {\n            (1, 1), (2, 2), (3, 3), (5, 5), (6, 6),\n            (0, 4), (4, 0), (7, 3), (3, 7), (5, 1)\n        }\n\n        self.max_steps = 200\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._visited = [False, False, False]\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = -0.1\n        terminated = False\n\n        if (0 <= nx < self.width and 0 <= ny < self.height\n                and (nx, ny) not in self.walls):\n            self._pos = (nx, ny)\n        else:\n            reward -= 1.0\n\n        # check checkpoint visitation\n        for i, cp in enumerate(self.checkpoints):\n            if not self._visited[i] and self._pos == cp:\n                self._visited[i] = True\n                reward += 5.0\n\n        # check exit\n        if self._pos == self.exit:\n            if all(self._visited):\n                reward += 20.0\n                terminated = True\n            else:\n                reward -= 0.5\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array(\n            [\n                self._pos[0],\n                self._pos[1],\n                float(self._visited[0]),\n                float(self._visited[1]),\n                float(self._visited[2]),\n                self.exit[0],\n                self.exit[1],\n            ],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      7
+    ]
+  },
+  "validator_errors": []
+}

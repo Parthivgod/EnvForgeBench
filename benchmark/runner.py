@@ -84,6 +84,7 @@ def run_dsl_arm(
     annotation: dict[str, Any],
     timesteps: int,
     seed: int = 0,
+    thresholds=None,
 ) -> dict[str, Any]:
     """Run structured (B) or structured+repair (C) for one task."""
     record: dict[str, Any] = {
@@ -186,7 +187,7 @@ def run_dsl_arm(
                 try:
                     metrics = run_ppo_smoke_test(
                         env, timesteps=timesteps, seed=seed,
-                        thresholds=default_thresholds(),
+                        thresholds=thresholds or default_thresholds(),
                     )
                     record["rl"] = metrics.to_dict()
                     record["final"]["learnable"] = metrics.learnable
@@ -225,6 +226,7 @@ def run_direct_code_arm(
     task: dict[str, Any],
     timesteps: int,
     seed: int = 0,
+    thresholds=None,
 ) -> dict[str, Any]:
     """Run Arm A (direct code) for one task.
 
@@ -279,7 +281,7 @@ def run_direct_code_arm(
                     if probe:
                         metrics = run_ppo_smoke_test(
                             env, timesteps=timesteps, seed=seed,
-                            thresholds=default_thresholds(),
+                            thresholds=thresholds or default_thresholds(),
                         )
                         record["rl"] = metrics.to_dict()
                         record["final"]["learnable"] = metrics.learnable
