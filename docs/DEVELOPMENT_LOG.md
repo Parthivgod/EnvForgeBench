@@ -46,3 +46,52 @@ complete when its checkpoint criteria are met.
   CI pins 3.11 to verify the floor).
 - Grid Navigation DSL defaults chosen for underspecified fields (e.g. default
   `max_steps`, observation flags) — conservative defaults documented in the schema.
+
+---
+
+## 2026-08-23 — Session 2 (part 1): Kaggle Benchmark PoC — setup, task file, local dry run
+
+**Status: BLOCKED on Kaggle authentication (§8 halt condition). All auth-independent
+work is complete; waiting for user credentials to proceed with init → validate → push
+→ run → download.**
+
+### What was built
+- Installed via winget: Node.js 24.19.0. Installed via pip: `kaggle`, `kaggle-benchmarks`
+  (SDK). Installed the `write-kaggle-benchmarks` skill (`.agents/skills/`).
+- `docs/KAGGLE_IMPLEMENTATION_PROMPT.md` exists but is EMPTY — the user's pasted
+  goal-loop prompt served as the Kaggle implementation instructions for this session.
+- New top-level `kaggle/poc/` directory (explicitly instructed by the user's goal
+  prompt, permitted exception to AGENTS.md §2's propose-first rule):
+  - `task.py` — self-contained Kaggle Benchmark task: `GridNavDSL` dataclass, 12
+    frozen Grid Navigation prompts with deterministic constraints, defensive
+    normalization/validation, BFS reachability, inline Gymnasium env, PPO smoke test
+    (2500 timesteps), per-example subtask (`store_task=False`) and dataset-level task
+    `EnvForge GridNav PoC` returning `(mean, std)` pass rate; writes per-example
+    `results.json`. Ends with `.run(kbench.llm)`.
+  - `local_check.py` — deterministic sanity harness (no LLM): known-good/bad DSL
+    validation, BFS, env API, short PPO run. ALL LOCAL CHECKS PASSED.
+  - `analyze_results.py` — Step 7 analyzer: per-model component table
+    (schema_valid/reachable/learnable rates, mean constraint match) from downloaded
+    results; fallback parses `.run.json` subruns. Verified against a mock download
+    layout.
+- Local dry run of the full `task.py` without credentials: the pipeline executes
+  end-to-end (12 prompts iterated, auth errors captured as per-example data,
+  `results.json` + `.run.json` files produced, result `(0.0, ±0.0)`). Scratch outputs
+  deleted afterwards; `.gitignore` now excludes `.env`, root `results.json`,
+  `/*.run.json`, and init scaffolding files.
+
+### Assumptions / decisions
+- PoC learnability thresholds (RETURN_MARGIN=0.5, SUCCESS_MARGIN=0.2, 2500 PPO
+  timesteps) are PoC placeholders defined as constants in `task.py` — NOT the frozen
+  v1 learnability criterion (that lands in `benchmark/v1/benchmark_config.yaml` in
+  Phase 4 per RESEARCH_FREEZE.md §4).
+- `max_attempts=2` on the nested evaluate is coerced to 1 by the SDK (nested-eval
+  limitation); logged here rather than worked around.
+- The SDK appends the machine-readable JSON schema to prompts automatically
+  (`schema=GridNavDSL`); the hand-written prompt carries the field semantics and one
+  frozen few-shot example.
+
+### Blocker
+`kaggle b init -y` fails: no Kaggle authentication on this machine
+(`~/.kaggle/kaggle.json` absent). Per the goal-loop prompt §8, stopped and asked the
+user rather than guessing a token.

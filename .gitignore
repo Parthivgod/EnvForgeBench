@@ -12,3 +12,11 @@ venv/
 htmlcov/
 .ipynb_checkpoints/
 *.swp
+
+# Kaggle benchmarks local dev artifacts (contain short-lived API keys)
+.env
+example_task.py
+kaggle_benchmarks_reference.md
+/results.json
+/*.run.json
+
