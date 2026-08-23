@@ -1,0 +1,3 @@
+arm,n,schema_valid_rate,compilation_success_rate,execution_success_rate,solvable_rate,learnable_rate,mean_constraint_match,first_pass_success_rate,post_repair_success_rate,mean_repair_count,mean_success_improvement,mean_return_improvement,reward_warning_top
+Direct Code,3,1.0,1.0,1.0,1.0,0.6667,0.0,0.0,1.0,0.0,0.3667,28.4217,
+Structured DSL,2,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.7,33.3575,

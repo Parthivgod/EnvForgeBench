@@ -1,0 +1,3 @@
+arm,family,n,schema_valid_rate,solvable_rate,learnable_rate
+Direct Code,grid_navigation,3,1.0,1.0,0.6667
+Structured DSL,grid_navigation,2,1.0,1.0,1.0

@@ -1,0 +1,3 @@
+task_id,arm,tier,requested,measured
+GN-A-001,structured,A,1,0.95
+GN-A-002,structured,A,1,2.44

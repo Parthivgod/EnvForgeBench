@@ -30,14 +30,15 @@ _F10_WARNINGS = {"R3_POSITIVE_LOOP_RISK", "R4_GOAL_AVOIDANCE_INCENTIVE"}
 def label_failures(example: dict[str, Any]) -> list[str]:
     """Derive taxonomy labels for one benchmark record.
 
-    Expected keys (all optional): schema_valid, execution_valid, solvable,
-    learnable, constraint_match, validator_errors (codes), reward_warnings
-    (codes), repairs (list with 'introduced'), goal_distance.
+    Reads the record's FINAL outcome (``final`` dict, falling back to the
+    flat keys used in unit tests). Labels describe the final state; repair
+    history contributes F16 when a repair introduced a new failure.
     """
     labels: list[str] = []
+    final = example.get("final") or {}
 
-    def has_error(code: str) -> bool:
-        return any(e.get("code") == code for e in example.get("validator_errors", []))
+    def outcome(key: str, default=None):
+        return final.get(key, example.get(key, default))
 
     def error_codes() -> set[str]:
         return {e.get("code") for e in example.get("validator_errors", [])}
@@ -47,7 +48,7 @@ def label_failures(example: dict[str, Any]) -> list[str]:
 
     codes = error_codes()
 
-    if not example.get("schema_valid", True):
+    if outcome("schema_valid", True) is False:
         labels.append("F1_SCHEMA_SYNTAX")
 
     # action / observation space specifics from error paths
@@ -73,19 +74,19 @@ def label_failures(example: dict[str, Any]) -> list[str]:
     if example.get("exploit_suspected"):
         labels.append("F10_REWARD_EXPLOIT")
 
-    match = example.get("constraint_match")
+    match = outcome("constraint_match")
     if match is not None and match < 1.0:
         labels.append("F12_MISSING_CONSTRAINT")
         if match == 0.0 and len(labels) == 1:
             labels.append("F11_OBJECTIVE_MISALIGNMENT")
 
-    if (example.get("execution_valid") and example.get("solvable")
-            and example.get("learnable") is False):
+    if (outcome("execution_valid") and outcome("solvable")
+            and outcome("learnable") is False):
         labels.append("F15_UNLEARNABLE_IN_BUDGET")
         if "R6_SPARSE_REWARD" in warnings:
             labels.append("F8_REWARD_SPARSENESS")
 
-    if (example.get("solvable") and example.get("learnable")
+    if (outcome("solvable") and outcome("learnable")
             and example.get("goal_distance") is not None
             and example["goal_distance"] <= 2):
         labels.append("F13_TRIVIALIZATION")

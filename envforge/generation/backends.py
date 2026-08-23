@@ -23,19 +23,28 @@ class GeneratorBackend(Protocol):
 
 class OpenAICompatibleBackend:
     """Backend for any OpenAI-compatible chat endpoint (including the Kaggle
-    Model Proxy, vLLM, llama.cpp servers, etc.)."""
+    Model Proxy, vLLM, llama.cpp servers, etc.).
+
+    When falling back to ``MODEL_PROXY_URL`` (the Kaggle Model Proxy), the
+    proxy's OpenAI surface lives at ``{url}/openapi`` — the suffix is added
+    automatically, mirroring the kaggle-benchmarks SDK. Explicit ``base_url``
+    arguments are used verbatim. Sampling parameters are omitted: the proxy
+    rejects ``temperature`` and defaults are acceptable for generation arms.
+    """
 
     def __init__(self, model: str, base_url: str | None = None,
-                 api_key: str | None = None, temperature: float = 0.0,
-                 max_tokens: int = 4096):
+                 api_key: str | None = None):
         from openai import OpenAI
 
         self.name = model
         self.model = model
-        self.temperature = temperature
-        self.max_tokens = max_tokens
+        resolved_base = base_url or os.environ.get("MODEL_PROXY_URL")
+        if not base_url and resolved_base and not resolved_base.endswith(
+            ("/openapi", "/genai")
+        ):
+            resolved_base = resolved_base.rstrip("/") + "/openapi"
         self._client = OpenAI(
-            base_url=base_url or os.environ.get("MODEL_PROXY_URL"),
+            base_url=resolved_base,
             api_key=api_key or os.environ.get("MODEL_PROXY_API_KEY", "none"),
         )
 
@@ -47,8 +56,6 @@ class OpenAICompatibleBackend:
         response = self._client.chat.completions.create(
             model=self.model,
             messages=messages,
-            temperature=self.temperature,
-            max_tokens=self.max_tokens,
         )
         return response.choices[0].message.content or ""
 
