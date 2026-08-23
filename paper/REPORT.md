@@ -26,7 +26,16 @@ stop at "does it run." EnvForge-Bench treats environment generation as a
 through a deterministic validation pipeline and an empirical RL smoke test
 before any success is claimed.
 
-## 3. Problem definition
+## 3. Problem definition and related work
+
+The formal problem formulation, experimental design rationale, and threats
+to validity are documented in `paper/METHODOLOGY.md`. The literature
+review — spanning UED (PAIRED/ACCEL), LLM reward design
+(Eureka/Text2Reward), LLM environment generation (EnvGen/Eurekaverse/AWM),
+game DSLs (VGDL/Ludii), and NL→formal-specification evaluation — is in
+`paper/RELATED_WORK.md`; to our knowledge no prior benchmark decomposes
+LLM-designed environment quality into schema/executable/solvable/aligned/
+learnable with deterministic checks gated before RL compute.
 
 Natural-language task → LLM environment design → EnvForge DSL (Arms B/C) or
 raw Gymnasium code (Arm A) → structural validation → compilation →

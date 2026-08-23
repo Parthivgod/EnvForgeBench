@@ -283,6 +283,27 @@ KAGGLE_IMPLEMENTATION_PROMPT §5.
 - README rewritten; demo/app.py; paper/REPORT.md filled with final numbers;
   MIT LICENSE; 84 tests passing.
 
+### Research compilation — literature review + methodology
+
+- Web-grounded literature survey across six themes: task DSLs (VGDL/GVGAI,
+  Ludii), unsupervised environment design (PAIRED, ACCEL, DCD), LLM reward
+  design (Eureka, Text2Reward, LaRes), LLM whole-environment generation
+  (EnvGen, Eurekaverse, Agent World Model, EnvTrustBench, WorldCoder,
+  Game-Generation-via-LLMs), NL→formal-specification evaluation, and the
+  inverted LLM-agent-benchmark mirror. Gap analysis positions
+  EnvForge-Bench as the first benchmark decomposing designer quality into
+  schema/executable/solvable/aligned/learnable with deterministic gating
+  before RL. All citations link-checked at compile time →
+  `paper/RELATED_WORK.md`.
+- `paper/METHODOLOGY.md`: formal problem formulation, RQ→measurement
+  mapping, factorial benchmark design rationale, the DSL-as-measurement-
+  instrument argument, deterministic-first validation ordering, RL
+  smoke-test protocol (frozen thresholds, seed-sensitivity handling),
+  arm contrasts with acknowledged Arm A asymmetries, taxonomy labeling
+  rules, reproducibility discipline, and threats to validity
+  (construct/internal/external/conclusion).
+- `paper/REPORT.md` §3 now points at both documents.
+
 ### Phase 7 (fine-tuning) — intentionally NOT started
 Per AGENTS.md §2/§8: out of scope until explicitly requested and gated on a
 real failure taxonomy from Arms A–C.
