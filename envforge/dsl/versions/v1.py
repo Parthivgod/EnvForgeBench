@@ -236,6 +236,15 @@ class EnvironmentSpec(BaseModel):
                     )
             elif self.objects.goal is None:
                 raise ValueError("grid_navigation requires objects.goal")
+        if t == EnvironmentType.RESOURCE_TASK:
+            if self.objects.goal is None:
+                raise ValueError("resource_task requires objects.goal")
+            if self.objects.goal.type != GoalType.SINGLE_TARGET:
+                raise ValueError("resource_task requires a single_target goal")
+            if self.resource is None:
+                raise ValueError("resource_task requires a resource configuration")
+            if self.termination.success_condition != SuccessCondition.GOAL_REACHED:
+                raise ValueError("resource_task success_condition must be 'goal_reached'")
         if self.resource is not None:
             self.observation.include_resource_level = True
             if self.observation.encoding != ObservationEncoding.VECTOR:

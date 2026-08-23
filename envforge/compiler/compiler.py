@@ -12,7 +12,9 @@ from typing import Any
 import gymnasium as gym
 
 from envforge.dsl.versions.v1 import EnvironmentSpec, EnvironmentType
+from envforge.templates.collection_delivery import build_collection_delivery_env
 from envforge.templates.grid_navigation import GridNavigationEnv
+from envforge.templates.resource_task import build_resource_task_env
 
 
 class UnsupportedEnvironmentError(ValueError):
@@ -23,9 +25,13 @@ def compile_environment(spec: EnvironmentSpec, render_mode: str | None = None) -
     """Compile a validated DSL spec into a Gymnasium environment."""
     if spec.environment_type == EnvironmentType.GRID_NAVIGATION:
         return GridNavigationEnv(spec, render_mode=render_mode)
+    if spec.environment_type == EnvironmentType.COLLECTION_DELIVERY:
+        return build_collection_delivery_env(spec, render_mode=render_mode)
+    if spec.environment_type == EnvironmentType.RESOURCE_TASK:
+        return build_resource_task_env(spec, render_mode=render_mode)
     raise UnsupportedEnvironmentError(
-        f"no template implemented yet for environment_type "
-        f"'{spec.environment_type.value}' (planned for a later session)"
+        f"no template implemented for environment_type "
+        f"'{spec.environment_type.value}'"
     )
 
 

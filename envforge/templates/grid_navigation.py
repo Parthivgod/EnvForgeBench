@@ -20,6 +20,7 @@ from envforge.dsl.versions.v1 import (
     StartMode,
     SuccessCondition,
 )
+from envforge.templates._resource import ResourceTracker
 
 _MOVES: dict[ActionName, tuple[int, int]] = {
     ActionName.UP: (0, -1),
@@ -73,7 +74,10 @@ class GridNavigationEnv(gym.Env):
         if dim == 0:
             raise ValueError("observation encodes no information; enable at least one flag")
         self._obs_dim = dim
-        self.observation_space = spaces.Box(-1.0, float(max(self.width, self.height)),
+        obs_high = float(max(self.width, self.height))
+        if spec.resource is not None:
+            obs_high = float(max(obs_high, spec.resource.initial_level))
+        self.observation_space = spaces.Box(-1.0, obs_high,
                                             shape=(dim,), dtype=np.float64)
 
         self._layout_rng = random.Random(spec.seed)
@@ -117,6 +121,13 @@ class GridNavigationEnv(gym.Env):
             else:
                 self._goal = take(1)[0]
 
+        recharge: set[tuple[int, int]] = set()
+        if spec.resource is not None and spec.resource.recharge_cells > 0:
+            recharge = set(take(spec.resource.recharge_cells))
+        self.resource = (
+            ResourceTracker(spec.resource, recharge) if spec.resource else None
+        )
+
     # -- gym API ---------------------------------------------------------------
 
     def reset(
@@ -128,6 +139,8 @@ class GridNavigationEnv(gym.Env):
         self._agent = self._start
         self._visited: set[int] = set()
         self._steps = 0
+        if self.resource is not None:
+            self.resource.reset()
         return self._get_obs(), self._get_info()
 
     def step(
@@ -143,8 +156,15 @@ class GridNavigationEnv(gym.Env):
 
         reward = spec.reward.step_cost
         terminated = False
-        if valid:
+        if self.resource is not None and not self.resource.can_move():
+            reward += self.resource.config.exhausted_penalty
+            terminated = True
+        elif valid:
             self._agent = (nx, ny)
+            if self.resource is not None:
+                if act != ActionName.WAIT:
+                    self.resource.charge_move()
+                self.resource.recharge_if_on(self._agent)
         else:
             reward += spec.reward.invalid_move
 
@@ -213,7 +233,9 @@ class GridNavigationEnv(gym.Env):
                 parts += [float(t[0]) if not visited else -1.0,
                           float(t[1]) if not visited else -1.0]
         if obs.include_resource_level:
-            parts.append(0.0)
+            parts.append(
+                self.resource.obs_component() if self.resource is not None else 0.0
+            )
         out = np.array(parts, dtype=np.float64)
         assert self.observation_space.contains(out)
         return out
