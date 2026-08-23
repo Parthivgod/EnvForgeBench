@@ -1,0 +1,199 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "RT-D-001",
+  "family": "resource_task",
+  "difficulty_tier": "D",
+  "method": "structured_repair",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "constraint_match": 1.0,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 15000,
+    "baseline_return": -8.650000000000006,
+    "trained_return": -49.49999999999996,
+    "baseline_success_rate": 0.3,
+    "trained_success_rate": 0.0,
+    "baseline_episode_length": 43.0,
+    "trained_episode_length": 50.0,
+    "return_improvement": -40.84999999999995,
+    "success_improvement": -0.3,
+    "learning_curve": [
+      {
+        "timestep": 3000.0,
+        "mean_return": -49.499999999999964,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 6000.0,
+        "mean_return": -49.499999999999964,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 9000.0,
+        "mean_return": -49.499999999999964,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 12000.0,
+        "mean_return": -49.499999999999964,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 15000.0,
+        "mean_return": -49.499999999999964,
+        "success_rate": 0.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "return improvement -40.850 < 1.0; success improvement -0.300 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "goal_distance": 6,
+          "resource_feasible": true
+        }
+      }
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "goal_distance": 6,
+          "resource_feasible": true
+        }
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": 6,
+  "error": null,
+  "timing": {
+    "seconds": 19.68
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"resource_task\", \"seed\": 0,\n \"grid\": {\"width\": 4, \"height\": 4},\n \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]},\n \"objects\": {\"goal\": {\"type\": \"single_target\", \"position\": [3, 3]}},\n \"action_space\": {\"type\": \"discrete\",\n                  \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\"]},\n \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true,\n                 \"include_target_state\": true,\n                 \"include_goal_position\": true,\n                 \"include_resource_level\": true},\n \"reward\": {\"goal_reached\": 10.0, \"target_collected\": 0.0,\n            \"successful_delivery\": 0.0, \"invalid_move\": -1.0,\n            \"step_cost\": -0.05, \"hazard_penalty\": -10.0},\n \"resource\": {\"type\": \"battery\", \"initial_level\": 500, \"cost_per_move\": 1,\n              \"recharge_cells\": 0, \"exhausted_penalty\": -10.0},\n \"termination\": {\"success_condition\": \"goal_reached\", \"max_steps\": 50}}",
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "resource_task",
+    "seed": 0,
+    "grid": {
+      "width": 4,
+      "height": 4
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "goal": {
+        "type": "single_target",
+        "position": [
+          3,
+          3
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": true
+    },
+    "reward": {
+      "goal_reached": 10.0,
+      "target_collected": 0.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "hazard_penalty": -10.0
+    },
+    "resource": {
+      "type": "battery",
+      "initial_level": 500,
+      "cost_per_move": 1,
+      "recharge_cells": 0,
+      "exhausted_penalty": -10.0
+    },
+    "termination": {
+      "success_condition": "goal_reached",
+      "max_steps": 50
+    }
+  },
+  "reward_heuristic_banner": "heuristic diagnostic \u2014 not a proof of reward hacking or mis-design",
+  "validator_errors": [],
+  "exploit_suspected": false
+}

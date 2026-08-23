@@ -115,6 +115,22 @@ class KbenchBackend:
         return self._llm.prompt(prompt)
 
 
+def _ensure_deps() -> None:
+    """Benchmark kernels don't preinstall gymnasium/sb3; pip them (the
+    PoC task proved pip works in these kernels)."""
+    try:
+        import gymnasium  # noqa: F401
+        import stable_baselines3  # noqa: F401
+    except ImportError:
+        import subprocess
+
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-q", "gymnasium",
+             "stable-baselines3", "pyyaml"],
+            check=True,
+        )
+
+
 def evaluate_arm(arm: str, llm, limit: int | None = None,
                  subset: list[str] | None = None):
     """Run one arm over the benchmark; per-task JSON under results/raw/.
@@ -123,6 +139,8 @@ def evaluate_arm(arm: str, llm, limit: int | None = None,
     per-example records are persisted as the real research artifact.
     """
     import numpy as np
+
+    _ensure_deps()
 
     install_core()
     from benchmark.runner import run_one, save_record  # type: ignore

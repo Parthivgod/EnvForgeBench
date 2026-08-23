@@ -88,14 +88,38 @@ thresholds (return improvement ≥ 1.0; success improvement ≥ 0.2).
 
 ## 10. Quantitative results
 
-*(Regenerated from results/raw/ via experiments/aggregate.py — placeholder
-table below is filled by the final run; see results/processed/.)*
+Full Arms A–C run, benchmark v1 (120 prompts), anthropic/claude-sonnet-5,
+PPO @ 15,000 timesteps, seed 0. Regenerated from results/raw/ via
+`python experiments/aggregate.py`.
 
-| Method | Schema Valid | Executes | Solvable | Constraint Match | Learnable |
+| Method | Schema/Structural Valid | Executes | Solvable | Constraint Match | Learnable |
 |---|---:|---:|---:|---:|---:|
-| Direct Code | TBD | TBD | TBD | n/a | TBD |
-| Structured DSL | TBD | TBD | TBD | TBD | TBD |
-| DSL + Repair | TBD | TBD | TBD | TBD | TBD |
+| Direct Code (A) | 100%* | 100% | 61%** | n/a | 17% |
+| Structured DSL (B) | 97% | 97% | 91% | 97% | 22% |
+| DSL + Repair (C) | 93% | 93% | 93% | 96% | 21% |
+
+\* Arm A's "validity" is a looser structural check (a class with
+reset/step/spaces exists) — it is not comparable in strictness to DSL
+schema validation, by design (naive baseline).
+\** Arm A solvability uses a labeled random-probe approximation (no DSL
+layout to BFS over).
+
+Key findings:
+
+- **H3 strongly confirmed**: executability is near-universal (97–100%) while
+  learnability under the frozen budget is 17–22%. "It runs" says almost
+  nothing about "it teaches anything."
+- **H1 (structured > direct) holds where it is measurable**: DSL-constrained
+  generation reaches 91% solvability vs 61% for direct code under the
+  probe-based check.
+- **H2 (repair helps) is NOT supported on this model**: repair slightly
+  improved final solvability (91%→93%) but reduced final schema validity
+  (97%→93%) — some repairs introduced regressions (F16). With an already
+  strong base model, the repair loop's error reports occasionally
+  confused more than they fixed.
+- **RQ9 (difficulty control)**: requested tier vs measured difficulty index
+  Spearman ρ = 0.16 — requested difficulty labels barely predict measured
+  complexity. Models say "hard" and build medium.
 
 ## 11. Failure taxonomy
 

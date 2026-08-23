@@ -1,0 +1,199 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "RT-D-002",
+  "family": "resource_task",
+  "difficulty_tier": "D",
+  "method": "structured",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "constraint_match": 0.6666666666666666,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F6_UNREACHABLE",
+    "F12_MISSING_CONSTRAINT"
+  ],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": false,
+        "errors": [
+          {
+            "code": "UNREACHABLE_GOAL",
+            "path": "objects.goal",
+            "message": "goal (0, 4) is unreachable from start (0, 0)"
+          },
+          {
+            "code": "INFEASIBLE_RESOURCE_BUDGET",
+            "path": "resource",
+            "message": "no path to the goal stays within the configured resource budget (including recharge cells)"
+          }
+        ],
+        "warnings": [],
+        "info": {
+          "goal_distance": null
+        }
+      }
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": false,
+        "errors": [
+          {
+            "code": "UNREACHABLE_GOAL",
+            "path": "objects.goal",
+            "message": "goal (0, 4) is unreachable from start (0, 0)"
+          },
+          {
+            "code": "INFEASIBLE_RESOURCE_BUDGET",
+            "path": "resource",
+            "message": "no path to the goal stays within the configured resource budget (including recharge cells)"
+          }
+        ],
+        "warnings": [],
+        "info": {
+          "goal_distance": null
+        }
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [
+    {
+      "check": "grid.min_side",
+      "satisfied": false,
+      "evidence": "width=3 height=5 vs min 5"
+    }
+  ],
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 14.13
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"resource_task\", \"seed\": 0,\n \"grid\": {\"width\": 3, \"height\": 5},\n \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]},\n \"objects\": {\"obstacles\": {\"count\": 5, \"hazard\": false},\n             \"goal\": {\"type\": \"single_target\", \"position\": [0, 4]}},\n \"action_space\": {\"type\": \"discrete\",\n                  \"actions\": [\"up\", \"down\", \"left\", \"right\"]},\n \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true,\n                 \"include_target_state\": true,\n                 \"include_goal_position\": true,\n                 \"include_resource_level\": true},\n \"reward\": {\"goal_reached\": 20.0, \"target_collected\": 0.0,\n            \"successful_delivery\": 0.0, \"invalid_move\": -1.0,\n            \"step_cost\": -0.2, \"hazard_penalty\": -10.0},\n \"resource\": {\"type\": \"battery\", \"initial_level\": 4,\n              \"cost_per_move\": 1, \"recharge_cells\": 0,\n              \"exhausted_penalty\": -15.0},\n \"termination\": {\"success_condition\": \"goal_reached\", \"max_steps\": 10}}",
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "resource_task",
+    "seed": 0,
+    "grid": {
+      "width": 3,
+      "height": 5
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 5,
+        "hazard": false
+      },
+      "goal": {
+        "type": "single_target",
+        "position": [
+          0,
+          4
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": true
+    },
+    "reward": {
+      "goal_reached": 20.0,
+      "target_collected": 0.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.2,
+      "hazard_penalty": -10.0
+    },
+    "resource": {
+      "type": "battery",
+      "initial_level": 4,
+      "cost_per_move": 1,
+      "recharge_cells": 0,
+      "exhausted_penalty": -15.0
+    },
+    "termination": {
+      "success_condition": "goal_reached",
+      "max_steps": 10
+    }
+  },
+  "reward_heuristic_banner": "heuristic diagnostic \u2014 not a proof of reward hacking or mis-design",
+  "validator_errors": [
+    {
+      "code": "UNREACHABLE_GOAL",
+      "path": "objects.goal",
+      "message": "goal (0, 4) is unreachable from start (0, 0)"
+    },
+    {
+      "code": "INFEASIBLE_RESOURCE_BUDGET",
+      "path": "resource",
+      "message": "no path to the goal stays within the configured resource budget (including recharge cells)"
+    }
+  ],
+  "exploit_suspected": false
+}

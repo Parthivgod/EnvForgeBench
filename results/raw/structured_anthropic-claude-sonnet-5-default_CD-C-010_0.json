@@ -1,0 +1,146 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-C-010",
+  "family": "collection_delivery",
+  "difficulty_tier": "C",
+  "method": "structured",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": false,
+    "execution_valid": false,
+    "solvable": false
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": false,
+    "execution_valid": false,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F1_SCHEMA_SYNTAX"
+  ],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": false,
+        "errors": [
+          {
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, resource_task requires a single_target goal"
+          }
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": null,
+      "reachability": null
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": false,
+        "errors": [
+          {
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, resource_task requires a single_target goal"
+          }
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": null,
+      "reachability": null
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 10.63
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"resource_task\", \"seed\": 0,\n \"grid\": {\"width\": 8, \"height\": 8},\n \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]},\n \"objects\": {\"targets\": {\"count\": 3, \"role\": \"package\", \"ordered\": false},\n             \"goal\": {\"type\": \"delivery_zone\", \"position\": [7, 7]}},\n \"action_space\": {\"type\": \"discrete\",\n                  \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\", \"interact\"]},\n \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true,\n                 \"include_target_state\": true,\n                 \"include_goal_position\": true,\n                 \"include_resource_level\": true},\n \"reward\": {\"goal_reached\": 0.0, \"target_collected\": 5.0,\n            \"successful_delivery\": 20.0, \"invalid_move\": -1.0,\n            \"step_cost\": -0.1, \"hazard_penalty\": -10.0},\n \"resource\": {\"type\": \"battery\", \"initial_level\": 30, \"cost_per_move\": 1,\n              \"recharge_cells\": 1, \"exhausted_penalty\": -15.0},\n \"termination\": {\"success_condition\": \"all_targets_delivered\", \"max_steps\": 100}}",
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "resource_task",
+    "seed": 0,
+    "grid": {
+      "width": 8,
+      "height": 8
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "targets": {
+        "count": 3,
+        "role": "package",
+        "ordered": false
+      },
+      "goal": {
+        "type": "delivery_zone",
+        "position": [
+          7,
+          7
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait",
+        "interact"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": true
+    },
+    "reward": {
+      "goal_reached": 0.0,
+      "target_collected": 5.0,
+      "successful_delivery": 20.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.1,
+      "hazard_penalty": -10.0
+    },
+    "resource": {
+      "type": "battery",
+      "initial_level": 30,
+      "cost_per_move": 1,
+      "recharge_cells": 1,
+      "exhausted_penalty": -15.0
+    },
+    "termination": {
+      "success_condition": "all_targets_delivered",
+      "max_steps": 100
+    }
+  },
+  "validator_errors": [
+    {
+      "code": "FAMILY_INCONSISTENT",
+      "path": "$",
+      "message": "Value error, resource_task requires a single_target goal"
+    }
+  ],
+  "exploit_suspected": false
+}

@@ -1,0 +1,224 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-B-005",
+  "family": "grid_navigation",
+  "difficulty_tier": "B",
+  "method": "structured_repair",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false
+  },
+  "repairs": [
+    {
+      "attempt": 1,
+      "errors_addressed": [
+        "FORBIDDEN_FIELD",
+        "UNREACHABLE_GOAL"
+      ],
+      "fixed": [
+        "UNREACHABLE_GOAL"
+      ],
+      "introduced": [
+        "FORBIDDEN_FIELD"
+      ],
+      "result": "regression"
+    },
+    {
+      "attempt": 2,
+      "errors_addressed": [
+        "FORBIDDEN_FIELD",
+        "UNREACHABLE_GOAL"
+      ],
+      "fixed": [
+        "FORBIDDEN_FIELD"
+      ],
+      "introduced": [
+        "UNREACHABLE_GOAL"
+      ],
+      "result": "regression"
+    },
+    {
+      "attempt": 3,
+      "errors_addressed": [
+        "FORBIDDEN_FIELD",
+        "UNREACHABLE_GOAL"
+      ],
+      "fixed": [
+        "UNREACHABLE_GOAL"
+      ],
+      "introduced": [
+        "FORBIDDEN_FIELD"
+      ],
+      "result": "regression"
+    }
+  ],
+  "final": {
+    "schema_valid": false,
+    "execution_valid": false,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F1_SCHEMA_SYNTAX",
+    "F16_REPAIR_REGRESSION"
+  ],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": false,
+        "errors": [
+          {
+            "code": "UNREACHABLE_GOAL",
+            "path": "objects.goal",
+            "message": "goal (11, 1) is unreachable from start (0, 1)"
+          }
+        ],
+        "warnings": [],
+        "info": {
+          "goal_distance": null
+        }
+      }
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": false,
+        "errors": [
+          {
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.obstacles.positions",
+            "message": "Extra inputs are not permitted"
+          }
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": null,
+      "reachability": null
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 19.61
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"grid_navigation\", \"seed\": 0,\n \"grid\": {\"width\": 12, \"height\": 3},\n \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 1]},\n \"objects\": {\"obstacles\": {\"count\": 6, \"hazard\": false},\n             \"goal\": {\"type\": \"single_target\", \"position\": [11, 1]}},\n \"action_space\": {\"type\": \"discrete\",\n                  \"actions\": [\"up\", \"down\", \"left\", \"right\"]},\n \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true,\n                 \"include_target_state\": true,\n                 \"include_goal_position\": true,\n                 \"include_resource_level\": false},\n \"reward\": {\"goal_reached\": 10.0, \"target_collected\": 0.0,\n            \"successful_delivery\": 0.0, \"invalid_move\": -1.0,\n            \"step_cost\": -0.1, \"hazard_penalty\": -10.0},\n \"resource\": null,\n \"termination\": {\"success_condition\": \"goal_reached\", \"max_steps\": 100}}",
+  "repair_regression": true,
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "grid_navigation",
+    "seed": 0,
+    "grid": {
+      "width": 12,
+      "height": 3
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        1
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 6,
+        "positions": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            9,
+            2
+          ]
+        ],
+        "hazard": false
+      },
+      "goal": {
+        "type": "single_target",
+        "position": [
+          11,
+          1
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": false
+    },
+    "reward": {
+      "goal_reached": 10.0,
+      "target_collected": 0.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.1,
+      "hazard_penalty": -10.0
+    },
+    "resource": null,
+    "termination": {
+      "success_condition": "goal_reached",
+      "max_steps": 100
+    }
+  },
+  "validator_errors": [
+    {
+      "code": "FORBIDDEN_FIELD",
+      "path": "objects.obstacles.positions",
+      "message": "Extra inputs are not permitted"
+    }
+  ],
+  "exploit_suspected": false
+}

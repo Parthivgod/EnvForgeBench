@@ -1,0 +1,175 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-D-003",
+  "family": "collection_delivery",
+  "difficulty_tier": "D",
+  "method": "structured_repair",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": false,
+    "execution_valid": false,
+    "solvable": false
+  },
+  "repairs": [
+    {
+      "attempt": 1,
+      "errors_addressed": [
+        "FAMILY_INCONSISTENT",
+        "FORBIDDEN_FIELD"
+      ],
+      "fixed": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "introduced": [
+        "FORBIDDEN_FIELD"
+      ],
+      "result": "regression"
+    },
+    {
+      "attempt": 2,
+      "errors_addressed": [
+        "FORBIDDEN_FIELD"
+      ],
+      "fixed": [],
+      "introduced": [],
+      "result": "partial"
+    },
+    {
+      "attempt": 3,
+      "errors_addressed": [
+        "FORBIDDEN_FIELD"
+      ],
+      "fixed": [],
+      "introduced": [],
+      "result": "partial"
+    }
+  ],
+  "final": {
+    "schema_valid": false,
+    "execution_valid": false,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F1_SCHEMA_SYNTAX",
+    "F16_REPAIR_REGRESSION"
+  ],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": false,
+        "errors": [
+          {
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, collection_delivery requires a delivery_zone goal"
+          }
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": null,
+      "reachability": null
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": false,
+        "errors": [
+          {
+            "code": "FORBIDDEN_FIELD",
+            "path": "goal_position",
+            "message": "Extra inputs are not permitted"
+          }
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": null,
+      "reachability": null
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 31.72
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"collection_delivery\", \"seed\": 0,\n \"grid\": {\"width\": 10, \"height\": 10},\n \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]},\n \"objects\": {\"obstacles\": {\"count\": 12, \"hazard\": false},\n             \"targets\": {\"count\": 3, \"role\": \"package\", \"ordered\": true}},\n \"action_space\": {\"type\": \"discrete\",\n                  \"actions\": [\"up\", \"down\", \"left\", \"right\", \"interact\"]},\n \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true,\n                 \"include_target_state\": true,\n                 \"include_goal_position\": true,\n                 \"include_resource_level\": false},\n \"reward\": {\"goal_reached\": 0.0, \"target_collected\": 5.0,\n            \"successful_delivery\": 0.0, \"invalid_move\": -1.0,\n            \"step_cost\": -0.05, \"hazard_penalty\": 0.0},\n \"resource\": null,\n \"termination\": {\"success_condition\": \"targets_collected\", \"max_steps\": 200}}",
+  "repair_regression": true,
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "collection_delivery",
+    "seed": 0,
+    "grid": {
+      "width": 10,
+      "height": 10
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 12,
+        "hazard": false
+      },
+      "targets": {
+        "count": 3,
+        "role": "package",
+        "ordered": true
+      }
+    },
+    "goal_position": [
+      9,
+      9
+    ],
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "interact"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": false
+    },
+    "reward": {
+      "goal_reached": 0.0,
+      "target_collected": 5.0,
+      "successful_delivery": 10.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "hazard_penalty": 0.0
+    },
+    "resource": null,
+    "termination": {
+      "success_condition": "targets_collected",
+      "max_steps": 200
+    }
+  },
+  "validator_errors": [
+    {
+      "code": "FORBIDDEN_FIELD",
+      "path": "goal_position",
+      "message": "Extra inputs are not permitted"
+    }
+  ],
+  "exploit_suspected": false
+}

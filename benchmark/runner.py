@@ -315,11 +315,14 @@ def run_one(
     annotation: dict[str, Any],
     timesteps: int,
     seed: int = 0,
+    thresholds=None,
 ) -> dict[str, Any]:
     if arm == "direct_code":
-        return run_direct_code_arm(backend, task, timesteps, seed)
+        return run_direct_code_arm(backend, task, timesteps, seed,
+                                   thresholds=thresholds)
     if arm in ("structured", "structured_repair"):
-        return run_dsl_arm(backend, arm, task, annotation, timesteps, seed)
+        return run_dsl_arm(backend, arm, task, annotation, timesteps, seed,
+                           thresholds=thresholds)
     raise ValueError(f"unknown arm {arm!r}")
 
 

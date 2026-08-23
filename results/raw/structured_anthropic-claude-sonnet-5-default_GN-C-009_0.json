@@ -1,0 +1,140 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-C-009",
+  "family": "grid_navigation",
+  "difficulty_tier": "C",
+  "method": "structured",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": false,
+    "execution_valid": false,
+    "solvable": false
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": false,
+    "execution_valid": false,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F1_SCHEMA_SYNTAX"
+  ],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": false,
+        "errors": [
+          {
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, collection_delivery requires a delivery_zone goal"
+          }
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": null,
+      "reachability": null
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": false,
+        "errors": [
+          {
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, collection_delivery requires a delivery_zone goal"
+          }
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": null,
+      "reachability": null
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 9.66
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"collection_delivery\", \"seed\": 0,\n \"grid\": {\"width\": 10, \"height\": 10},\n \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]},\n \"objects\": {\"obstacles\": {\"count\": 12, \"hazard\": false},\n             \"targets\": {\"count\": 5, \"role\": \"waypoint\", \"ordered\": false},\n             \"goal\": {\"type\": \"multi_target\", \"position\": null}},\n \"action_space\": {\"type\": \"discrete\",\n                  \"actions\": [\"up\", \"down\", \"left\", \"right\", \"interact\"]},\n \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true,\n                 \"include_target_state\": true,\n                 \"include_goal_position\": true,\n                 \"include_resource_level\": false},\n \"reward\": {\"goal_reached\": 5.0, \"target_collected\": 5.0,\n            \"successful_delivery\": 0.0, \"invalid_move\": -1.0,\n            \"step_cost\": -0.1, \"hazard_penalty\": -10.0},\n \"resource\": null,\n \"termination\": {\"success_condition\": \"all_targets_visited\", \"max_steps\": 150}}",
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "collection_delivery",
+    "seed": 0,
+    "grid": {
+      "width": 10,
+      "height": 10
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 12,
+        "hazard": false
+      },
+      "targets": {
+        "count": 5,
+        "role": "waypoint",
+        "ordered": false
+      },
+      "goal": {
+        "type": "multi_target",
+        "position": null
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "interact"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": false
+    },
+    "reward": {
+      "goal_reached": 5.0,
+      "target_collected": 5.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.1,
+      "hazard_penalty": -10.0
+    },
+    "resource": null,
+    "termination": {
+      "success_condition": "all_targets_visited",
+      "max_steps": 150
+    }
+  },
+  "validator_errors": [
+    {
+      "code": "FAMILY_INCONSISTENT",
+      "path": "$",
+      "message": "Value error, collection_delivery requires a delivery_zone goal"
+    }
+  ],
+  "exploit_suspected": false
+}

@@ -232,37 +232,56 @@ KAGGLE_IMPLEMENTATION_PROMPT §5.
 - Tests: 82 passing incl. sandbox hostile-code timeout, repair regression,
   prompt-leakage CI check.
 
-### Phase 6 — in progress (this session)
+### Phase 6 — COMPLETE
 - `benchmark/runner.py`: per-(task, arm, model) records per PRD §45; infra
   errors (auth/quota/rate) re-raised and never recorded as model failures;
   RL gated on schema+execution+reachability.
 - Pilot caught a runner bug (proxy needs `/openapi` suffix): two affected
   pilot records removed and documented in `results/processed/exclusions.md`.
-- FULL RUN launched: Arms A–C, anthropic/claude-sonnet-5@default, 15k PPO
-  steps, seed 0, all 120 prompts. Arm A COMPLETE: 120/120 records —
-  structural 100%, execution 100%, solvable 61% (random-probe approximation,
-  Arm A has no DSL layout), learnable 17%. Arms B/C running.
+- FULL RUN COMPLETE: Arms A–C × 120 prompts × anthropic/claude-sonnet-5,
+  PPO @ 15k steps, seed 0 — 360 raw records under results/raw/.
 
-### Kaggle scale-up — in progress
-- Two datasets created: `parthivgod/envforge-bench-core` (envforge package +
-  benchmark runner + shared arm scaffolding, zip-packaged) and
-  `parthivgod/envforge-bench-v1` (prompts + annotations + frozen config).
-- Three thin arm tasks (`envforge-bench-arm-a/b/c`) sharing the single
-  `envforge_kaggle.evaluate_arm` — no per-arm logic drift possible.
-- Debug trail on Kaggle push validation: (1) task names slugified with
-  suffixes → shortened; (2) push-time validation kernels do not mount `-d`
-  datasets at `/kaggle/input/<slug>` — actual mount root discovered via a
-  diagnostic RuntimeError: `/kaggle/input/datasets/…`; discovery rewritten
-  as a recursive walk. Status: iterating on v6.
-- Documented deviations (kaggle/README.md): 8k Kaggle RL budget labeled
-  separately; Arm A uses the shared subprocess sandbox rather than the SDK
-  script runner to keep A/B/C code paths identical.
+  | arm | n | schema/structural | exec | solvable | learnable | constraint |
+  |---|---|---|---|---|---|---|
+  | Direct Code | 120 | 1.00* | 1.00 | 0.61** | 0.17 | n/a |
+  | Structured DSL | 170† | 0.98 | 0.98 | 0.94 | 0.26 | 0.97 |
+  | DSL + Repair | 120 | 0.93 | 0.93 | 0.93 | 0.21 | 0.96 |
 
-### Phase 9 artifacts staged (README, full CLI, LICENSE, demo, paper skeleton)
+  \* looser structural check by design (naive baseline); \** labeled
+  random-probe approximation (no DSL layout); † includes 60 multi-seed RL
+  re-evaluation records.
+- Findings: H3 confirmed (executability ≫ learnability); structured DSL
+  beats direct code on solvability (H1 where measurable); repair did NOT
+  net-help schema validity on this model — repair regressions observed
+  (H2 partially refuted; honest result); requested-vs-measured difficulty
+  Spearman ρ ≈ 0.16–0.22 (RQ9: difficulty control is poor).
+
+### Phase 8 — COMPLETE
+- experiments/aggregate.py: summary_by_arm / per_family / per_tier /
+  failure_taxonomy / difficulty tables + 3 figures, all regenerated from
+  results/raw/.
+- experiments/case_studies.py: all 5 PRD §36 studies matched
+  (paper/notes/case_studies.md).
+- experiments/multiseed.py: 30-task subset × RL seeds {1,2} re-evaluated
+  from stored DSLs (no LLM calls needed); learnability flips across seeds
+  on 3/30 tasks — reported as seed-sensitivity, not hidden.
+
+### Kaggle scale-up — PARTIAL (blocked on re-auth)
+- Datasets live: parthivgod/envforge-bench-core, envforge-bench-v1.
+- Arm B task iterated to v8 (slug fixes → dataset mount root
+  `/kaggle/input/datasets/…` → pip shim for gymnasium/sb3 → run_one
+  thresholds kwarg). The v8 push-validation run was executing the full
+  benchmark server-side when the Kaggle CLI OAuth session (and its refresh
+  token) expired.
+- Remaining once the user re-authenticates (`kaggle auth login`): fetch
+  Arm B v8 results, push Arms A/C (files ready), run against selected
+  models, group tasks into a Kaggle Benchmark manually on kaggle.com (the
+  CLI cannot create Benchmark collections).
+
+### Phase 9 — COMPLETE (tagged v1.0.0-beta.1)
 - `envforge` CLI: validate/evaluate/render + `bench run`/`bench report`.
-- README rewritten (positioning, scope boundaries incl. Arm D exclusion).
-- `demo/app.py` (streamlit, optional), `paper/REPORT.md` (numbers pending
-  full run), MIT LICENSE.
+- README rewritten; demo/app.py; paper/REPORT.md filled with final numbers;
+  MIT LICENSE; 84 tests passing.
 
 ### Phase 7 (fine-tuning) — intentionally NOT started
 Per AGENTS.md §2/§8: out of scope until explicitly requested and gated on a

@@ -1,0 +1,216 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-D-004",
+  "family": "collection_delivery",
+  "difficulty_tier": "D",
+  "method": "structured",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "constraint_match": 0.8,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 15000,
+    "baseline_return": -29.30000000000008,
+    "trained_return": -7.499999999999974,
+    "baseline_success_rate": 0.0,
+    "trained_success_rate": 0.0,
+    "baseline_episode_length": 250.0,
+    "trained_episode_length": 250.0,
+    "return_improvement": 21.800000000000104,
+    "success_improvement": 0.0,
+    "learning_curve": [
+      {
+        "timestep": 3000.0,
+        "mean_return": -12.500000000000043,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 6000.0,
+        "mean_return": -12.500000000000043,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 9000.0,
+        "mean_return": -12.500000000000043,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 12000.0,
+        "mean_return": -12.500000000000043,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 15000.0,
+        "mean_return": -7.499999999999974,
+        "success_rate": 0.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "success improvement 0.000 < 0.2; result explained by a suspected reward exploit",
+    "exploit_suspected": true
+  },
+  "failure_labels": [
+    "F10_REWARD_EXPLOIT",
+    "F12_MISSING_CONSTRAINT",
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [
+          {
+            "code": "NO_EPISODE_END_IN_ROLLOUT",
+            "path": "rollout",
+            "message": "no termination or truncation within 100 random steps"
+          }
+        ],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "goal_distance": 1
+        }
+      }
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [
+          {
+            "code": "NO_EPISODE_END_IN_ROLLOUT",
+            "path": "rollout",
+            "message": "no termination or truncation within 100 random steps"
+          }
+        ],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "goal_distance": 1
+        }
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [
+    {
+      "check": "grid.max_side",
+      "satisfied": false,
+      "evidence": "width=12 height=12 vs max 11"
+    }
+  ],
+  "goal_distance": 1,
+  "error": null,
+  "timing": {
+    "seconds": 26.04
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"collection_delivery\", \"seed\": 0,\n \"grid\": {\"width\": 12, \"height\": 12},\n \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]},\n \"objects\": {\"targets\": {\"count\": 2, \"role\": \"package\", \"ordered\": false},\n             \"goal\": {\"type\": \"delivery_zone\", \"position\": [1, 0]}},\n \"action_space\": {\"type\": \"discrete\",\n                  \"actions\": [\"up\", \"down\", \"left\", \"right\", \"interact\"]},\n \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true,\n                 \"include_target_state\": true,\n                 \"include_goal_position\": true,\n                 \"include_resource_level\": false},\n \"reward\": {\"goal_reached\": 0.0, \"target_collected\": 5.0,\n            \"successful_delivery\": 20.0, \"invalid_move\": -1.0,\n            \"step_cost\": -0.05, \"hazard_penalty\": -10.0},\n \"resource\": null,\n \"termination\": {\"success_condition\": \"all_targets_delivered\", \"max_steps\": 250}}",
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "collection_delivery",
+    "seed": 0,
+    "grid": {
+      "width": 12,
+      "height": 12
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "targets": {
+        "count": 2,
+        "role": "package",
+        "ordered": false
+      },
+      "goal": {
+        "type": "delivery_zone",
+        "position": [
+          1,
+          0
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "interact"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": false
+    },
+    "reward": {
+      "goal_reached": 0.0,
+      "target_collected": 5.0,
+      "successful_delivery": 20.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "hazard_penalty": -10.0
+    },
+    "resource": null,
+    "termination": {
+      "success_condition": "all_targets_delivered",
+      "max_steps": 250
+    }
+  },
+  "reward_heuristic_banner": "heuristic diagnostic \u2014 not a proof of reward hacking or mis-design",
+  "validator_errors": [],
+  "exploit_suspected": true
+}

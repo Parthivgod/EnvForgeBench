@@ -1,0 +1,174 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "RT-A-005",
+  "family": "resource_task",
+  "difficulty_tier": "A",
+  "method": "structured",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "constraint_match": 1.0,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F6_UNREACHABLE"
+  ],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": false,
+        "errors": [
+          {
+            "code": "INFEASIBLE_RESOURCE_BUDGET",
+            "path": "resource",
+            "message": "no path to the goal stays within the configured resource budget (including recharge cells)"
+          }
+        ],
+        "warnings": [],
+        "info": {
+          "goal_distance": 8
+        }
+      }
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": false,
+        "errors": [
+          {
+            "code": "INFEASIBLE_RESOURCE_BUDGET",
+            "path": "resource",
+            "message": "no path to the goal stays within the configured resource budget (including recharge cells)"
+          }
+        ],
+        "warnings": [],
+        "info": {
+          "goal_distance": 8
+        }
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": 8,
+  "error": null,
+  "timing": {
+    "seconds": 8.36
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"resource_task\", \"seed\": 0,\n \"grid\": {\"width\": 5, \"height\": 5},\n \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]},\n \"objects\": {\"goal\": {\"type\": \"single_target\", \"position\": [4, 4]}},\n \"action_space\": {\"type\": \"discrete\",\n                  \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\"]},\n \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true,\n                 \"include_target_state\": true,\n                 \"include_goal_position\": true,\n                 \"include_resource_level\": true},\n \"reward\": {\"goal_reached\": 10.0, \"target_collected\": 0.0,\n            \"successful_delivery\": 0.0, \"invalid_move\": -1.0,\n            \"step_cost\": -0.1, \"hazard_penalty\": -10.0},\n \"resource\": {\"type\": \"battery\", \"initial_level\": 4, \"cost_per_move\": 1,\n              \"recharge_cells\": 1, \"exhausted_penalty\": -10.0},\n \"termination\": {\"success_condition\": \"goal_reached\", \"max_steps\": 50}}",
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "resource_task",
+    "seed": 0,
+    "grid": {
+      "width": 5,
+      "height": 5
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "goal": {
+        "type": "single_target",
+        "position": [
+          4,
+          4
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": true
+    },
+    "reward": {
+      "goal_reached": 10.0,
+      "target_collected": 0.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.1,
+      "hazard_penalty": -10.0
+    },
+    "resource": {
+      "type": "battery",
+      "initial_level": 4,
+      "cost_per_move": 1,
+      "recharge_cells": 1,
+      "exhausted_penalty": -10.0
+    },
+    "termination": {
+      "success_condition": "goal_reached",
+      "max_steps": 50
+    }
+  },
+  "reward_heuristic_banner": "heuristic diagnostic \u2014 not a proof of reward hacking or mis-design",
+  "validator_errors": [
+    {
+      "code": "INFEASIBLE_RESOURCE_BUDGET",
+      "path": "resource",
+      "message": "no path to the goal stays within the configured resource budget (including recharge cells)"
+    }
+  ],
+  "exploit_suspected": false
+}

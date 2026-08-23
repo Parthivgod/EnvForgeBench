@@ -3,4 +3,11 @@ Direct Code,A,30,1.0,0.8333,0.3667
 Direct Code,B,30,1.0,0.4667,0.1
 Direct Code,C,30,1.0,0.5333,0.0
 Direct Code,D,30,1.0,0.6,0.2
-Structured DSL,A,3,1.0,1.0,1.0
+Structured DSL,A,44,1.0,0.9318,0.5227
+Structured DSL,B,42,0.9762,0.9762,0.2381
+Structured DSL,C,44,0.9545,0.9091,0.0682
+Structured DSL,D,40,0.975,0.925,0.225
+DSL + Repair,A,30,0.9333,0.9333,0.3667
+DSL + Repair,B,30,0.9667,0.9667,0.1333
+DSL + Repair,C,30,0.9333,0.9333,0.0667
+DSL + Repair,D,30,0.9,0.9,0.2667

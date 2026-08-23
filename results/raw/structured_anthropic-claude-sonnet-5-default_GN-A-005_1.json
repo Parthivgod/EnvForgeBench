@@ -1,0 +1,190 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-A-005",
+  "family": "grid_navigation",
+  "difficulty_tier": "A",
+  "method": "structured",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 1,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "constraint_match": 1.0,
+    "learnable": true
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 15000,
+    "baseline_return": -12.679999999999989,
+    "trained_return": 3.7999999999999994,
+    "baseline_success_rate": 0.6,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 35.9,
+    "trained_episode_length": 6.0,
+    "return_improvement": 16.47999999999999,
+    "success_improvement": 0.4,
+    "learning_curve": [
+      {
+        "timestep": 3000.0,
+        "mean_return": 3.8,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 6000.0,
+        "mean_return": 3.8,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 9000.0,
+        "mean_return": 3.8,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 12000.0,
+        "mean_return": 3.8,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 15000.0,
+        "mean_return": 3.8,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": true,
+    "learnability_reason": "measurable learning under the fixed budget (smoke test)",
+    "exploit_suspected": false
+  },
+  "failure_labels": [],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "goal_distance": 6
+        }
+      }
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "goal_distance": 6
+        }
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": 6,
+  "error": null,
+  "timing": {
+    "seconds": 21.72
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"grid_navigation\", \"seed\": 0,\n \"grid\": {\"width\": 4, \"height\": 4},\n \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]},\n \"objects\": {\"goal\": {\"type\": \"single_target\", \"position\": [3, 3]}},\n \"action_space\": {\"type\": \"discrete\",\n                  \"actions\": [\"up\", \"down\", \"left\", \"right\"]},\n \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true,\n                 \"include_target_state\": true,\n                 \"include_goal_position\": true,\n                 \"include_resource_level\": false},\n \"reward\": {\"goal_reached\": 5.0, \"target_collected\": 0.0,\n            \"successful_delivery\": 0.0, \"invalid_move\": -1.0,\n            \"step_cost\": -0.2, \"hazard_penalty\": 0.0},\n \"resource\": null,\n \"termination\": {\"success_condition\": \"goal_reached\", \"max_steps\": 50}}",
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "grid_navigation",
+    "seed": 0,
+    "grid": {
+      "width": 4,
+      "height": 4
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "goal": {
+        "type": "single_target",
+        "position": [
+          3,
+          3
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": false
+    },
+    "reward": {
+      "goal_reached": 5.0,
+      "target_collected": 0.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.2,
+      "hazard_penalty": 0.0
+    },
+    "resource": null,
+    "termination": {
+      "success_condition": "goal_reached",
+      "max_steps": 50
+    }
+  },
+  "reward_heuristic_banner": "heuristic diagnostic \u2014 not a proof of reward hacking or mis-design",
+  "validator_errors": [],
+  "exploit_suspected": false,
+  "rl_seed_rerun": true,
+  "rl_seed_rerun_from": "structured_anthropic-claude-sonnet-5-default_GN-A-005_0.json"
+}

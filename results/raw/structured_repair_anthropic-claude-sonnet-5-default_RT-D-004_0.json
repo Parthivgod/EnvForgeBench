@@ -1,0 +1,211 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "RT-D-004",
+  "family": "resource_task",
+  "difficulty_tier": "D",
+  "method": "structured_repair",
+  "model": "anthropic/claude-sonnet-5@default",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false
+  },
+  "repairs": [
+    {
+      "attempt": 1,
+      "errors_addressed": [
+        "FORBIDDEN_FIELD",
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "fixed": [
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "introduced": [
+        "FORBIDDEN_FIELD"
+      ],
+      "result": "regression"
+    },
+    {
+      "attempt": 2,
+      "errors_addressed": [
+        "FORBIDDEN_FIELD",
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "fixed": [
+        "FORBIDDEN_FIELD"
+      ],
+      "introduced": [
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "result": "regression"
+    },
+    {
+      "attempt": 3,
+      "errors_addressed": [
+        "FORBIDDEN_FIELD",
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "fixed": [
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "introduced": [
+        "FORBIDDEN_FIELD"
+      ],
+      "result": "regression"
+    }
+  ],
+  "final": {
+    "schema_valid": false,
+    "execution_valid": false,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F1_SCHEMA_SYNTAX",
+    "F16_REPAIR_REGRESSION"
+  ],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": false,
+        "errors": [
+          {
+            "code": "INFEASIBLE_RESOURCE_BUDGET",
+            "path": "resource",
+            "message": "no path to the goal stays within the configured resource budget (including recharge cells)"
+          }
+        ],
+        "warnings": [],
+        "info": {
+          "goal_distance": 18
+        }
+      }
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": false,
+        "errors": [
+          {
+            "code": "FORBIDDEN_FIELD",
+            "path": "resource.recharge_positions",
+            "message": "Extra inputs are not permitted"
+          }
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": null,
+      "reachability": null
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 32.41
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"resource_task\", \"seed\": 0,\n \"grid\": {\"width\": 10, \"height\": 10},\n \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]},\n \"objects\": {\"obstacles\": {\"count\": 0, \"hazard\": false},\n             \"goal\": {\"type\": \"single_target\", \"position\": [9, 9]}},\n \"action_space\": {\"type\": \"discrete\",\n                  \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\"]},\n \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true,\n                 \"include_target_state\": true,\n                 \"include_goal_position\": true,\n                 \"include_resource_level\": false},\n \"reward\": {\"goal_reached\": 20.0, \"target_collected\": 0.0,\n            \"successful_delivery\": 0.0, \"invalid_move\": 0.0,\n            \"step_cost\": 0.0, \"hazard_penalty\": 0.0},\n \"resource\": {\"type\": \"battery\", \"initial_level\": 12,\n              \"cost_per_move\": 1, \"recharge_cells\": 1,\n              \"exhausted_penalty\": -10.0},\n \"termination\": {\"success_condition\": \"goal_reached\", \"max_steps\": 60}}",
+  "repair_regression": true,
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "resource_task",
+    "seed": 0,
+    "grid": {
+      "width": 10,
+      "height": 10
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 0,
+        "hazard": false
+      },
+      "goal": {
+        "type": "single_target",
+        "position": [
+          9,
+          9
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": false
+    },
+    "reward": {
+      "goal_reached": 20.0,
+      "target_collected": 0.0,
+      "successful_delivery": 0.0,
+      "invalid_move": 0.0,
+      "step_cost": 0.0,
+      "hazard_penalty": 0.0
+    },
+    "resource": {
+      "type": "battery",
+      "initial_level": 12,
+      "cost_per_move": 1,
+      "recharge_cells": 1,
+      "recharge_positions": [
+        [
+          5,
+          4
+        ]
+      ],
+      "exhausted_penalty": -10.0
+    },
+    "termination": {
+      "success_condition": "goal_reached",
+      "max_steps": 60
+    }
+  },
+  "validator_errors": [
+    {
+      "code": "FORBIDDEN_FIELD",
+      "path": "resource.recharge_positions",
+      "message": "Extra inputs are not permitted"
+    }
+  ],
+  "exploit_suspected": false
+}

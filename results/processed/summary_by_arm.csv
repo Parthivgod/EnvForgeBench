@@ -1,3 +1,4 @@
 arm,n,schema_valid_rate,compilation_success_rate,execution_success_rate,solvable_rate,learnable_rate,mean_constraint_match,first_pass_success_rate,post_repair_success_rate,mean_repair_count,mean_success_improvement,mean_return_improvement,reward_warning_top
 Direct Code,120,1.0,1.0,1.0,0.6083,0.1667,,1.0,0.6083,0.0,0.1151,9.1025,
-Structured DSL,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.6333,32.215,R2_SCALE_IMBALANCE:1
+Structured DSL,170,0.9765,1.0,0.9765,0.9353,0.2647,0.9717,0.9353,0.9353,0.0,0.1113,16.9208,R2_SCALE_IMBALANCE:7; R6_SPARSE_REWARD:4; R3_POSITIVE_LOOP_RISK:4; R5_EXCESSIVE_STEP_PENALTY:3
+DSL + Repair,120,0.9333,1.0,0.9333,0.9333,0.2083,0.9636,0.8917,0.9333,2.4615,0.0482,13.436,R2_SCALE_IMBALANCE:5; R5_EXCESSIVE_STEP_PENALTY:4; R3_POSITIVE_LOOP_RISK:4; R6_SPARSE_REWARD:3
