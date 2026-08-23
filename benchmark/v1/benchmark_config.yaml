@@ -1,0 +1,28 @@
+# EnvForge-Bench v1 benchmark configuration — FROZEN
+#
+# Numeric learnability thresholds are frozen BEFORE the first reported
+# benchmark run (docs/RESEARCH_FREEZE.md §4, AGENTS.md §3). Changing any
+# value here requires a benchmark version bump and re-running affected
+# experiments. Never hand-tune after seeing results for a specific run.
+#
+# Justification for the chosen values (recorded at freeze time):
+# - min_return_improvement 1.0: comfortably above eval noise for the small
+#   return scales of these grid tasks (terminal rewards ~10, step costs ~0.1).
+# - min_success_improvement 0.2: at 10 eval episodes, at least 2 more
+#   successes than the random baseline.
+# - timestep budget 15k-30k: PRD §23 range; the local run uses the 15k
+#   floor, the documented minimum of the frozen range.
+benchmark_version: "1.0"
+dsl_version: "1.0"
+learnability:
+  min_return_improvement: 1.0
+  min_success_improvement: 0.2
+  min_timesteps: 15000
+  max_timesteps: 30000
+rl:
+  default_algorithm: "PPO"
+  secondary_algorithm: "DQN"
+  eval_episodes: 10
+  seed: 0
+repair:
+  max_attempts: 3
