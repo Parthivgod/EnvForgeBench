@@ -8,9 +8,11 @@ RL environments that are **valid, aligned, solvable, and empirically
 learnable** — and exposes the failure modes that ordinary code-generation
 metrics miss.
 
-> EnvForge-Bench is not "an LLM that generates Gymnasium environments." It is
-> a system that generates, validates, and *empirically tests* RL problem
-> formulations, and reports where they fail.
+Compare direct Python generation, a typed DSL, and the DSL with iterative
+repair on a frozen set of 120 tasks across three environment families.
+
+[Benchmark tasks](benchmark/v1/) · [Results tables](results/tables/) ·
+[Per-arm metrics](results/processed/summary_by_arm.csv) · [Kaggle tasks](kaggle/)
 
 ## What's inside
 
@@ -28,12 +30,25 @@ metrics miss.
 
 ## Quick start
 
+Use Python 3.11 or newer. From the repository root, install the project and
+launch the optional local demo:
+
 ```bash
-pip install -e ".[dev]"
-pytest                                   # full deterministic test suite
-envforge validate my_spec.json           # structural validation
-envforge evaluate my_spec.json --steps 15000   # validators + PPO smoke test
-envforge render my_spec.json             # text render of a random rollout
+python -m pip install -e ".[dev]" streamlit
+python -m streamlit run demo/app.py
+```
+
+The demo starts with a built-in grid navigation spec. Validate it, inspect a
+text rollout, or run a short PPO smoke test. This workflow requires no model
+provider credentials.
+
+Run the test suite with `python -m pytest`. To use a saved DSL file from the
+command line:
+
+```bash
+envforge validate my_spec.json
+envforge render my_spec.json
+envforge evaluate my_spec.json --steps 15000
 ```
 
 ## Running the benchmark
@@ -77,7 +92,8 @@ analyzer is a **heuristic diagnostic**, not a reward-hacking proof.
 - Direct-code (Arm A) generated Python first runs in an isolated subprocess
   with a hard timeout and a scrubbed environment (no credentials);
   memory limits and network isolation are documented limitations on
-  Windows (see `envforge/generation/sandbox.py`).
+  Windows (see [sandbox details](envforge/generation/sandbox.py)). Use an
+  isolated environment when running the direct-code arm on untrusted output.
 
 ## Documentation
 
