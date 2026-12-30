@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grid navigation · EnvForge-Bench</title>
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="data.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <strong><span class="mark" aria-hidden="true"></span>EnvForge-Bench</strong>
+      <span class="local">Offline demo</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Can the agent reach the goal?</h1>
+        <p>Compare three grid environments and see what the validators catch before training.</p>
+      </div>
+      <button id="inspect"><span aria-hidden="true">{ }</span> View DSL</button>
+    </div>
+    <nav aria-label="Example environments" id="cases"></nav>
+    <div class="workspace">
+      <section class="map" aria-labelledby="map-title">
+        <div class="heading">
+          <h2 id="map-title">Grid navigation</h2>
+          <span id="dimensions"></span>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="agent"></i>Agent</span>
+          <span><i class="wall"></i>Wall</span>
+          <span><i class="goal"></i>Goal</span>
+          <span id="route-key"><i class="route"></i>Shortest path</span>
+        </div>
+        <div id="board" role="img"></div>
+        <div class="controls">
+          <button id="play">Play</button>
+          <button id="step" aria-label="Advance one step" title="Advance one step">Step</button>
+          <button id="reset" aria-label="Reset replay" title="Reset replay">↺</button>
+          <output id="progress"></output>
+        </div>
+      </section>
+      <section class="report" aria-labelledby="report-title">
+        <div class="heading">
+          <h2 id="report-title">Validation report</h2>
+          <span id="verdict"></span>
+        </div>
+        <div class="finding" aria-live="polite">
+          <h3 id="result"></h3>
+          <p id="brief"></p>
+        </div>
+        <div id="checks"></div>
+      </section>
+    </div>
+    <footer>The demo adds a step budget check to EnvForge’s validators. Replay follows a breadth-first search path in Gymnasium. Prompt match, observability and RL learning are unmeasured.</footer>
+  </main>
+  <dialog aria-labelledby="dsl-title">
+    <div class="heading">
+      <h2 id="dsl-title">Environment DSL</h2>
+      <form method="dialog"><button>Close</button></form>
+    </div>
+    <pre tabindex="0" aria-label="JSON specification"></pre>
+  </dialog>
+</body>
+</html>
