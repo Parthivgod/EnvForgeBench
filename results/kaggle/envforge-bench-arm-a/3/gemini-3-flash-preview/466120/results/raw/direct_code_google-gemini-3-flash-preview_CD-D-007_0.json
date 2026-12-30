@@ -1,0 +1,67 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-D-007",
+  "family": "collection_delivery",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "google/gemini-3-flash-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 18.81
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = 10\n        self.height = 10\n        # Actions: 0: Up, 1: Down, 2: Left, 3: Right, 4: Interact (Pickup/Deliver)\n        self.action_space = spaces.Discrete(5)\n        # Observation: [agent_x, agent_y, p1_status, p2_status, p3_status, p4_status, exit_x, exit_y]\n        # Status: 0 = floor, 1 = carried, 2 = delivered\n        self.observation_space = spaces.Box(0.0, 10.0, shape=(8,), dtype=np.float64)\n\n        self.start_pos = (0, 0)\n        self.exit_pos = (9, 9)\n        self.package_locs = [(0, 9), (9, 0), (2, 2), (7, 7)]\n        # Shelves (obstacles)\n        self.shelves = {\n            (4, 0), (4, 1), (4, 2), (4, 3), (4, 4),\n            (5, 5), (5, 6), (5, 7), (5, 8), (5, 9)\n        }\n        # Hazardous cells between shelves and exit\n        self.hazards = {(8, 7), (7, 8), (8, 8), (7, 7)}\n        \n        # Ensure packages aren't in hazards or shelves\n        self.package_locs = [(0, 9), (9, 0), (1, 1), (8, 1)]\n\n        self.max_steps = 250\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._agent_pos = list(self.start_pos)\n        self._package_statuses = [0.0] * 4  # 0: floor, 1: carrying, 2: delivered\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        reward = -0.1  # Step penalty\n        terminated = False\n        action = int(action)\n\n        if action < 4:\n            # Movement logic\n            dx, dy = self._moves[action]\n            nx, ny = self._agent_pos[0] + dx, self._agent_pos[1] + dy\n            \n            # Boundary and shelf check\n            if 0 <= nx < self.width and 0 <= ny < self.height and (nx, ny) not in self.shelves:\n                self._agent_pos = [nx, ny]\n                # Hazard check\n                if tuple(self._agent_pos) in self.hazards:\n                    reward = -50.0\n                    terminated = True\n            else:\n                # Penalty for bumping into walls or boundaries\n                reward -= 0.5\n        \n        elif action == 4:\n            # Interact logic\n            curr_pos = tuple(self._agent_pos)\n            \n            # Check for Pickup\n            pickup_happened = False\n            for i in range(len(self.package_locs)):\n                if curr_pos == self.package_locs[i] and self._package_statuses[i] == 0.0:\n                    self._package_statuses[i] = 1.0\n                    reward += 5.0\n                    pickup_happened = True\n            \n            # Check for Delivery at Exit\n            if curr_pos == self.exit_pos:\n                delivered_any = False\n                for i in range(len(self._package_statuses)):\n                    if self._package_statuses[i] == 1.0:\n                        self._package_statuses[i] = 2.0\n                        delivered_any = True\n                \n                # Check for completion (all 4 delivered)\n                if all(s == 2.0 for s in self._package_statuses) and delivered_any:\n                    reward += 20.0\n                    terminated = True\n            \n            if not pickup_happened and curr_pos != self.exit_pos:\n                reward -= 0.5\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n        \n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        obs = [\n            float(self._agent_pos[0]),\n            float(self._agent_pos[1])\n        ]\n        obs.extend(self._package_statuses)\n        obs.extend([\n            float(self.exit_pos[0]),\n            float(self.exit_pos[1])\n        ])\n        return np.array(obs, dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": false,
+    "action_n": 5,
+    "obs_shape": [
+      8
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

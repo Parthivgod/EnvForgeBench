@@ -1,0 +1,147 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-B-004",
+  "family": "grid_navigation",
+  "difficulty_tier": "B",
+  "method": "structured",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": false,
+    "execution_valid": false,
+    "solvable": false
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": false,
+    "execution_valid": false,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F1_SCHEMA_SYNTAX"
+  ],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": false,
+        "errors": [
+          {
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, grid_navigation does not support the 'interact' action"
+          }
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": null,
+      "reachability": null
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": false,
+        "errors": [
+          {
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, grid_navigation does not support the 'interact' action"
+          }
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": null,
+      "reachability": null
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 2.73
+  },
+  "generated_raw": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"grid_navigation\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 15,\n    \"height\": 15\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      7\n    ]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 25,\n      \"hazard\": false\n    },\n    \"goal\": {\n      \"type\": \"single_target\",\n      \"position\": [\n        14,\n        7\n      ]\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"wait\",\n      \"interact\"\n    ]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_target_state\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false\n  },\n  \"reward\": {\n    \"goal_reached\": 10.0,\n    \"target_collected\": 0.0,\n    \"successful_delivery\": 0.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.05,\n    \"hazard_penalty\": -10.0\n  },\n  \"resource\": null,\n  \"termination\": {\n    \"success_condition\": \"goal_reached\",\n    \"max_steps\": 200\n  }\n}",
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "grid_navigation",
+    "seed": 0,
+    "grid": {
+      "width": 15,
+      "height": 15
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        7
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 25,
+        "hazard": false
+      },
+      "goal": {
+        "type": "single_target",
+        "position": [
+          14,
+          7
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait",
+        "interact"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": false
+    },
+    "reward": {
+      "goal_reached": 10.0,
+      "target_collected": 0.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "hazard_penalty": -10.0
+    },
+    "resource": null,
+    "termination": {
+      "success_condition": "goal_reached",
+      "max_steps": 200
+    }
+  },
+  "validator_errors": [
+    {
+      "code": "FAMILY_INCONSISTENT",
+      "path": "$",
+      "message": "Value error, grid_navigation does not support the 'interact' action"
+    }
+  ],
+  "exploit_suspected": false,
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

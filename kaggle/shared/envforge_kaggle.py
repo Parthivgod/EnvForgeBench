@@ -21,6 +21,7 @@ import sys
 import zipfile
 
 KAGGLE_SMOKE_TEST_STEPS = 8000
+KAGGLE_MAX_OUTPUT_TOKENS = 4096
 
 # Kaggle-budget variant of the frozen learnability thresholds. Structure is
 # identical to benchmark/v1/benchmark_config.yaml; only the timestep budget
@@ -73,10 +74,7 @@ def install_core() -> None:
             sys.path.insert(0, str(candidate.parent.parent))
             return
     listing = [str(p) for p in _walk_input_files()[:40]]
-    raise FileNotFoundError(
-        "envforge-bench-core dataset not found; input files seen: "
-        f"{listing}"
-    )
+    raise FileNotFoundError(f"envforge-bench-core dataset not found; input files seen: {listing}")
 
 
 def load_benchmark_files() -> tuple[list[dict], dict[str, dict]]:
@@ -88,17 +86,19 @@ def load_benchmark_files() -> tuple[list[dict], dict[str, dict]]:
         annotations_file = dataset_dir / "annotations.jsonl"
         if not annotations_file.exists():
             continue
-        prompts = [json.loads(line) for line in prompts_file
-                   .read_text(encoding="utf-8").splitlines() if line.strip()]
+        prompts = [
+            json.loads(line)
+            for line in prompts_file.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
         annotations = {
             json.loads(line)["id"]: json.loads(line)
-            for line in annotations_file
-            .read_text(encoding="utf-8").splitlines() if line.strip()
+            for line in annotations_file.read_text(encoding="utf-8").splitlines()
+            if line.strip()
         }
         return prompts, annotations
     raise FileNotFoundError(
-        "envforge-bench-v1 dataset (prompts.jsonl + annotations.jsonl) "
-        "not found"
+        "envforge-bench-v1 dataset (prompts.jsonl + annotations.jsonl) not found"
     )
 
 
@@ -110,9 +110,15 @@ class KbenchBackend:
         self._llm = llm
 
     def generate(self, prompt: str, system: str | None = None) -> str:
+        extra_api_params = {
+            "max_tokens": KAGGLE_MAX_OUTPUT_TOKENS,
+        }
         if system:
-            return self._llm.prompt(f"{system}\n\n{prompt}")
-        return self._llm.prompt(prompt)
+            return self._llm.prompt(
+                f"{system}\n\n{prompt}",
+                extra_api_params=extra_api_params,
+            )
+        return self._llm.prompt(prompt, extra_api_params=extra_api_params)
 
 
 def _ensure_deps() -> None:
@@ -125,14 +131,21 @@ def _ensure_deps() -> None:
         import subprocess
 
         subprocess.run(
-            [sys.executable, "-m", "pip", "install", "-q", "gymnasium",
-             "stable-baselines3", "pyyaml"],
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "install",
+                "-q",
+                "gymnasium",
+                "stable-baselines3",
+                "pyyaml",
+            ],
             check=True,
         )
 
 
-def evaluate_arm(arm: str, llm, limit: int | None = None,
-                 subset: list[str] | None = None):
+def evaluate_arm(arm: str, llm, limit: int | None = None, subset: list[str] | None = None):
     """Run one arm over the benchmark; per-task JSON under results/raw/.
 
     Returns the (mean, std) solvable rate for the leaderboard; full
@@ -145,6 +158,7 @@ def evaluate_arm(arm: str, llm, limit: int | None = None,
     install_core()
     from benchmark.runner import run_one, save_record  # type: ignore
     from envforge.rl_eval.thresholds import thresholds_from_dict
+
     prompts, annotations = load_benchmark_files()
     if subset:
         prompts = [p for p in prompts if p["id"] in subset]
@@ -158,29 +172,36 @@ def evaluate_arm(arm: str, llm, limit: int | None = None,
     flags = []
     for task in prompts:
         record = run_one(
-            backend, arm, task, annotations[task["id"]],
-            timesteps=KAGGLE_SMOKE_TEST_STEPS, seed=0,
+            backend,
+            arm,
+            task,
+            annotations[task["id"]],
+            timesteps=KAGGLE_SMOKE_TEST_STEPS,
+            seed=0,
             thresholds=thresholds,
         )
         record["rl_budget_label"] = "learnability @ 8k steps (Kaggle budget)"
         record["rl_thresholds"] = KAGGLE_THRESHOLDS_DICT
+        record["generation_max_output_tokens"] = KAGGLE_MAX_OUTPUT_TOKENS
         save_record(out_root, record)
         final = record.get("final", {})
         flags.append(
-            1.0 if (final.get("schema_valid") and final.get("execution_valid")
-                    and final.get("solvable")) else 0.0
+            1.0
+            if (
+                final.get("schema_valid") and final.get("execution_valid") and final.get("solvable")
+            )
+            else 0.0
         )
     summary = {
         "arm": arm,
         "model": backend.name,
         "timesteps": KAGGLE_SMOKE_TEST_STEPS,
+        "generation_max_output_tokens": KAGGLE_MAX_OUTPUT_TOKENS,
         "budget_label": "learnability @ 8k steps (Kaggle budget)",
         "records": len(flags),
         "solvable_rate_mean": float(np.mean(flags)) if flags else 0.0,
     }
-    pathlib.Path("results.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
-    )
+    pathlib.Path("results.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     mean = float(np.mean(flags)) if flags else 0.0
     std = float(np.std(flags)) if flags else 0.0
     return mean, std

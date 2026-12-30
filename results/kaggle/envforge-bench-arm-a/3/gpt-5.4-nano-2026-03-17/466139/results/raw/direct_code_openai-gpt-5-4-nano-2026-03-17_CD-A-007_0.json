@@ -1,0 +1,67 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-A-007",
+  "family": "collection_delivery",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 7.44
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.w = 6\n        self.h = 6\n\n        # Actions: 0=up, 1=right, 2=down, 3=left, 4=interact(pickup/drop)\n        self.action_space = spaces.Discrete(5)\n\n        # Observation:\n        # (ax, ay, stage, at_delivery)\n        # stage: 0=start, 1=carry red, 2=carried red delivered, waiting for blue,\n        #         3=carrying blue (implies both can be delivered after)\n        # We'll represent completed status as:\n        #   stage=0: none picked\n        #   stage=1: red picked (not delivered)\n        #   stage=2: red delivered (blue not yet picked)\n        #   stage=3: blue picked (red already delivered)\n        # Delivery ends when stage=3 and interact at delivery.\n        self.delivery = (5, 5)\n        self.start = (0, 0)\n\n        self.red_cell = (1, 1)\n        self.blue_cell = (2, 4)\n\n        # No walls in this task (ordered pickup only).\n        self.max_steps = 120\n\n        self.step_cost = -0.1\n        self.pick_reward = 5.0\n        self.delivery_reward = 10.0\n        self.invalid_penalty = -1.0  # interacting at wrong time\n\n        self.observation_space = spaces.Box(\n            low=np.array([0.0, 0.0, 0.0, 0.0], dtype=np.float64),\n            high=np.array([5.0, 5.0, 3.0, 1.0], dtype=np.float64),\n            shape=(4,),\n            dtype=np.float64,\n        )\n\n        self._moves = ((0, -1), (1, 0), (0, 1), (-1, 0))\n\n        self._pos = None\n        self._steps = 0\n        self._stage = 0  # see definition above\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        self._stage = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        action = int(action)\n        reward = float(self.step_cost)\n        terminated = False\n\n        if action in (0, 1, 2, 3):\n            dx, dy = self._moves[action]\n            x, y = self._pos\n            nx, ny = x + dx, y + dy\n            if 0 <= nx < self.w and 0 <= ny < self.h:\n                self._pos = (nx, ny)\n\n        elif action == 4:\n            # Interact logic with ordering:\n            # 1) If stage=0, can pick red at red_cell.\n            # 2) If stage=1, can deliver red at delivery to advance to stage=2.\n            # 3) If stage=2, can pick blue at blue_cell.\n            # 4) If stage=3, can deliver blue at delivery and end episode.\n            if self._pos == self.delivery:\n                if self._stage == 1:\n                    # deliver red\n                    self._stage = 2\n                    reward += float(self.delivery_reward)\n                elif self._stage == 3:\n                    # deliver blue (both done)\n                    self._stage = 3\n                    reward += float(self.delivery_reward)\n                    terminated = True\n                else:\n                    reward += float(self.invalid_penalty)\n\n            else:\n                if self._stage == 0 and self._pos == self.red_cell:\n                    self._stage = 1\n                    reward += float(self.pick_reward)\n                elif self._stage == 2 and self._pos == self.blue_cell:\n                    self._stage = 3\n                    reward += float(self.pick_reward)\n                else:\n                    reward += float(self.invalid_penalty)\n\n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        ax, ay = self._pos\n        at_delivery = 1.0 if self._pos == self.delivery else 0.0\n        return np.array([ax, ay, float(self._stage), at_delivery], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 5,
+    "obs_shape": [
+      4
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

@@ -1,0 +1,133 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "2e84462e879468ca871a1e793ab886887ce3641abbfb785de555d70c802c2c76",
+  "source_record_sha256": "902fd768bf7d7c106c6cecf741ceacb57e0443c5763af6853f9c271909176327",
+  "task_id": "GN-A-002",
+  "family": "grid_navigation",
+  "difficulty_tier": "A",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "failure_class_before_repair": "schema",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "errors": [
+        {
+          "code": "FAMILY_INCONSISTENT",
+          "message": "Value error, grid_navigation does not support the 'interact' action",
+          "path": "$",
+          "stage": "schema"
+        }
+      ],
+      "failure_class": "schema",
+      "failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": true,
+      "failure_class": "none",
+      "error_codes": [],
+      "failure_ids": [],
+      "errors": []
+    },
+    "up_to_three_repairs": {
+      "passed": true,
+      "failure_class": "none",
+      "error_codes": [],
+      "failure_ids": [],
+      "errors": []
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "b1a45c03198a459f4a49560081d7222cac2ee9e92acada09c47b1a98c39dbb19",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": true,
+        "failure_class": "none",
+        "error_codes": [],
+        "failure_ids": [],
+        "errors": []
+      },
+      "response": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"grid_navigation\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 8,\n    \"height\": 8\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 6,\n      \"hazard\": false\n    },\n    \"goal\": {\n      \"type\": \"single_target\",\n      \"position\": [7, 7]\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\"]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_target_state\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false\n  },\n  \"reward\": {\n    \"goal_reached\": 10.0,\n    \"target_collected\": 0.0,\n    \"successful_delivery\": 0.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.05,\n    \"hazard_penalty\": -10.0\n  },\n  \"resource\": null,\n  \"termination\": {\n    \"success_condition\": \"goal_reached\",\n    \"max_steps\": 64\n  }\n}",
+      "input_tokens": 476,
+      "output_tokens": 315,
+      "total_tokens": 791,
+      "latency_seconds": 3.2094
+    }
+  ],
+  "successful_repair_attempt": 1,
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "grid_navigation",
+    "seed": 0,
+    "grid": {
+      "width": 8,
+      "height": 8
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 6,
+        "hazard": false
+      },
+      "goal": {
+        "type": "single_target",
+        "position": [
+          7,
+          7
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": false
+    },
+    "reward": {
+      "goal_reached": 10.0,
+      "target_collected": 0.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "hazard_penalty": -10.0
+    },
+    "resource": null,
+    "termination": {
+      "success_condition": "goal_reached",
+      "max_steps": 64
+    }
+  }
+}

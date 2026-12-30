@@ -1,0 +1,42 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-D-010",
+  "family": "collection_delivery",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": false
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": false,
+    "execution_valid": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F1_SCHEMA_SYNTAX"
+  ],
+  "validator_reports": {},
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": "code lacks Env structure (class/reset/step/spaces)",
+  "timing": {
+    "seconds": 8.76
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.w = 7\n        self.h = 7\n\n        # Actions: 0=up,1=right,2=down,3=left,4=interact (pickup/deliver)\n        self.action_space = spaces.Discrete(5)\n\n        self.start = (0, 6)\n        self.delivery = (6, 6)\n\n        # One package in a pocket (pickup required)\n        self.package = (3, 3)\n\n        # Pocket walls: form a nearly closed region around the pocket with ONE entrance.\n        # We'll create a 3x3 interior around package at (3,3): interior walkable cells:\n        interior = {(2, 2), (2, 3), (2, 4),\n                    (3, 2), (3, 3), (3, 4),\n                    (4, 2), (4, 3), (4, 4)}\n        # Border ring around the pocket (walls) excluding the entrance\n        ring = {(x, y) for x in range(1, 6) for y in range(1, 6)} - interior\n\n        # Single entrance: allow stepping into the pocket at this border cell\n        entrance = (1, 3)  # left border into interior\n        self.walls = set(ring)\n        self.walls.discard(entrance)\n\n        # Additional fixed walls to shape approach (deterministic, but not blocking the entrance)\n        extra_walls = {(0, 5), (1, 5), (2, 5), (2, 6), (4, 6), (5, 6)}\n        self.walls |= extra_walls\n\n        # Ensure no overlap with start/delivery/package\n        self.walls.discard(self.start)\n        self.walls.discard(self.delivery)\n        self.walls.discard(self.package)\n        self.walls.discard(entrance)\n\n        # Hazards guarding the pocket: stepping on them ends with large penalty.\n        # Positioned so entrance approach risks them if careless.\n        self.hazards = {(2, 2), (2, 4), (3, 4)}  # includes some interior-adjacent cells\n        # Make sure hazards do not make the task impossible:\n        # We'll keep the actual package cell safe.\n        self.hazards.discard(self.package)\n        # Also ensure start/delivery are safe\n        self.hazards.discard(self.start)\n        self.hazards.discard(self.delivery)\n\n        # Time limit\n        self.max_steps = 120\n\n        # Rewards: delivery dominates; small step penalty; hazards large negative.\n        self.step_penalty = -0.05\n        self.invalid_penalty = -0.2\n        self.pick_reward = 5.0\n        self.delivery_reward = 30.0\n        self.hazard_penalty = -20.0\n\n        self._moves = ((0, -1), (1, 0), (0, 1), (-1, 0))\n\n        self._pos = None\n        self._steps = 0\n        self._has = False\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        self._has = False\n        return self._obs(), {}\n\n    def step(self, action):\n        action = int(action)\n        reward = float(self.step_penalty)\n        terminated = False\n\n        if action in (0, 1, 2, 3):\n            dx, dy = self._moves[action]\n            x, y = self._pos\n            nx, ny = x + dx, y + dy\n\n            # valid move if inside bounds and not a wall\n            if 0 <= nx < self.w and 0 <= ny < self.h and (nx, ny) not in self.walls:\n                self._pos = (nx, ny)\n            else:\n                reward += float(self.invalid_penalty)\n\n            # hazard check immediately after movement\n            if (not terminated) and (self._pos in self.hazards):\n                reward += float(self.hazard_penalty)\n                terminated = True\n\n        else:\n            # interact: pickup if on package; deliver if at delivery and holding\n            if self._pos == self.package and (not self._has):\n                self._has = True\n                reward += float(self.pick_reward)\n\n            elif self._pos == self.delivery and self._has:\n                self._has = False\n                reward += float(self.delivery_reward)\n                terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        ax, ay = self._pos\n        return np.array([float(ax), float(ay), 1.0 if self._has else 0.0], dtype=np.float64)\n",
+  "sandbox_report": null,
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

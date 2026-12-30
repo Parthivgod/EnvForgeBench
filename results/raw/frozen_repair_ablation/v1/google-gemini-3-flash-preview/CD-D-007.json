@@ -1,0 +1,266 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "93453ef401c4a581c65711958afcc5dce55b55594654472fdd53923d63942b1f",
+  "source_record_sha256": "32ce4aa2bcc020622f007208f4abd45509fab60b574708a60a72a204c9d5009e",
+  "task_id": "CD-D-007",
+  "family": "collection_delivery",
+  "difficulty_tier": "D",
+  "model": "google/gemini-3-flash-preview",
+  "failure_class_before_repair": "schema",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "INVALID_VALUE"
+      ],
+      "errors": [
+        {
+          "code": "INVALID_VALUE",
+          "message": "Input should be a valid dictionary or instance of ObstaclesConfig",
+          "path": "objects.obstacles",
+          "stage": "schema"
+        }
+      ],
+      "failure_class": "schema",
+      "failure_ids": [
+        "schema:INVALID_VALUE:objects.obstacles"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "generation",
+      "error_codes": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "errors": [
+        {
+          "stage": "generation",
+          "code": "NO_JSON_OBJECT",
+          "path": "$",
+          "message": "repair response contained no JSON object"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "generation",
+      "error_codes": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "errors": [
+        {
+          "stage": "generation",
+          "code": "NO_JSON_OBJECT",
+          "path": "$",
+          "message": "repair response contained no JSON object"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "c8d5766a36d2b76b6df2f0bb2b011f57114a3ed73e67cefb0264faefb1632272",
+      "error_codes_supplied": [
+        "INVALID_VALUE"
+      ],
+      "failure_ids_supplied": [
+        "schema:INVALID_VALUE:objects.obstacles"
+      ],
+      "fixed_failure_ids": [
+        "schema:INVALID_VALUE:objects.obstacles"
+      ],
+      "introduced_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "generation",
+        "error_codes": [
+          "NO_JSON_OBJECT"
+        ],
+        "failure_ids": [
+          "generation:NO_JSON_OBJECT:$"
+        ],
+        "errors": [
+          {
+            "stage": "generation",
+            "code": "NO_JSON_OBJECT",
+            "path": "$",
+            "message": "repair response contained no JSON object"
+          }
+        ]
+      },
+      "response": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"collection_delivery\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 10,\n    \"height\": 10\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 12\n    },\n    \"hazards\": {\n      \"count\": 8\n    },\n    \"targets\": {\n      \"count\": 4,\n      \"role\": \"package\",\n      \"ordered\": false\n    },\n    \"goal",
+      "input_tokens": 580,
+      "output_tokens": 4092,
+      "total_tokens": 4672,
+      "latency_seconds": 29.6782
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "561f5c08148016f32669e18f634d72db8750cdf55390d486485c246a3ddba669",
+      "error_codes_supplied": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids_supplied": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "fixed_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "introduced_failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.hazards",
+        "schema:MISSING_FIELD:action_space",
+        "schema:MISSING_FIELD:objects.goal.type",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD",
+          "MISSING_FIELD"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:objects.hazards",
+          "schema:MISSING_FIELD:action_space",
+          "schema:MISSING_FIELD:objects.goal.type",
+          "schema:MISSING_FIELD:observation",
+          "schema:MISSING_FIELD:termination"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "objects.goal.type",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.hazards",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "action_space",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "observation",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "termination",
+            "message": "Field required"
+          }
+        ]
+      },
+      "response": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"collection_delivery\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 10,\n    \"height\": 10\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 12\n    },\n    \"hazards\": {\n      \"count\": 8,\n      \"reward\": -100,\n      \"terminal\": true\n    },\n    \"targets\": {\n      \"count\": 4,\n      \"role\": \"package\",\n      \"ordered\": false\n    },\n    \"goal\": {\n      \"position\": [9, 9]\n    }\n  }\n}",
+      "input_tokens": 289,
+      "output_tokens": 1331,
+      "total_tokens": 1620,
+      "latency_seconds": 9.8621
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "122de0b1489a6b744927473608ac0fc9c476e5258f4077fc59d733a334ef0284",
+      "error_codes_supplied": [
+        "FORBIDDEN_FIELD",
+        "MISSING_FIELD"
+      ],
+      "failure_ids_supplied": [
+        "schema:FORBIDDEN_FIELD:objects.hazards",
+        "schema:MISSING_FIELD:action_space",
+        "schema:MISSING_FIELD:objects.goal.type",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "fixed_failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.hazards",
+        "schema:MISSING_FIELD:action_space",
+        "schema:MISSING_FIELD:objects.goal.type",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "introduced_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "generation",
+        "error_codes": [
+          "NO_JSON_OBJECT"
+        ],
+        "failure_ids": [
+          "generation:NO_JSON_OBJECT:$"
+        ],
+        "errors": [
+          {
+            "stage": "generation",
+            "code": "NO_JSON_OBJECT",
+            "path": "$",
+            "message": "repair response contained no JSON object"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"environment_type\": \"collection_delivery\",\n  \"grid\": {\n    \"height\": 10,\n    \"width\": 10\n  },\n  \"objects\": {\n    \"goal\": {\n      \"position\": [9, 9],\n      \"type\": \"goal\"\n    },\n    \"lava\": {\n      \"count\": 8,\n      \"reward\": -100,\n      \"terminal\": true,\n      \"type\": \"lava\"\n    },\n    \"obstacles\": {\n      \"count\":",
+      "input_tokens": 286,
+      "output_tokens": 4092,
+      "total_tokens": 4378,
+      "latency_seconds": 23.2008
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "collection_delivery",
+    "seed": 0,
+    "grid": {
+      "width": 10,
+      "height": 10
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 12
+      },
+      "hazards": {
+        "count": 8,
+        "reward": -100,
+        "terminal": true
+      },
+      "targets": {
+        "count": 4,
+        "role": "package",
+        "ordered": false
+      },
+      "goal": {
+        "position": [
+          9,
+          9
+        ]
+      }
+    }
+  }
+}

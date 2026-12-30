@@ -5,6 +5,7 @@ __pycache__/
 build/
 dist/
 .venv/
+.venv-kaggle/
 venv/
 .pytest_cache/
 .ruff_cache/
@@ -15,8 +16,25 @@ htmlcov/
 
 # Kaggle benchmarks local dev artifacts (contain short-lived API keys)
 .env
+.env.*
+!.env.example
+/kaggle.json
+/.kaggle/
+/*.task.json
 example_task.py
 kaggle_benchmarks_reference.md
 /results.json
 /*.run.json
+
+# Local Kaggle inputs, duplicate downloads and execution logs.
+/kaggle/five_seed_input/
+/results/kaggle/five_seed_cpu/
+/results/kaggle/envforge-bench-arm-a/2/
+/results/kaggle/envforge-bench-arm-b/8/
+/results/kaggle/envforge-bench-arm-b/9/
+/results/kaggle/envforge-bench-arm-c/2/
+/results/kaggle/**/*.run.json
+/results/kaggle/**/*.task.json
+/results/kaggle/**/__notebook__.ipynb
+/results/raw/five_seed_ppo/**/*.log
 

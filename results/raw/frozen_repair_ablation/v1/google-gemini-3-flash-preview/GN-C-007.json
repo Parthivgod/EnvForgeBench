@@ -1,0 +1,234 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "a9831db3669c00c39a7d235a8cb59f44e5aa3fed9c714cdab69b7e9aa5d84f1b",
+  "source_record_sha256": "718e832d42664f7eb6098e1f548b08bae4ab7e85878e036b6452adc0b51ca2b4",
+  "task_id": "GN-C-007",
+  "family": "grid_navigation",
+  "difficulty_tier": "C",
+  "model": "google/gemini-3-flash-preview",
+  "failure_class_before_repair": "schema",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "errors": [
+        {
+          "code": "FAMILY_INCONSISTENT",
+          "message": "Value error, collection_delivery requires a delivery_zone goal",
+          "path": "$",
+          "stage": "schema"
+        }
+      ],
+      "failure_class": "schema",
+      "failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "generation",
+      "error_codes": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "errors": [
+        {
+          "stage": "generation",
+          "code": "NO_JSON_OBJECT",
+          "path": "$",
+          "message": "repair response contained no JSON object"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "generation",
+      "error_codes": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "errors": [
+        {
+          "stage": "generation",
+          "code": "NO_JSON_OBJECT",
+          "path": "$",
+          "message": "repair response contained no JSON object"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "25271612b111fc1cd064951b818fe41064abdcebedd5799d4403192e180b122b",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "introduced_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "generation",
+        "error_codes": [
+          "NO_JSON_OBJECT"
+        ],
+        "failure_ids": [
+          "generation:NO_JSON_OBJECT:$"
+        ],
+        "errors": [
+          {
+            "stage": "generation",
+            "code": "NO_JSON_OBJECT",
+            "path": "$",
+            "message": "repair response contained no JSON object"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"version\": \"1.0\",\n  \"environment_type\": \"collection_delivery\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 7,\n    \"height\": 7\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 8,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 4,\n      \"role\": \"waypoint\",\n      \"ordered\": false\n    },\n    \"goal\": {\n      \"count\":",
+      "input_tokens": 535,
+      "output_tokens": 4092,
+      "total_tokens": 4627,
+      "latency_seconds": 27.1156
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "07c038bafa10bb6d150395b4b9f8702ff755d9a6f4e20655f189c4906e78bdaa",
+      "error_codes_supplied": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids_supplied": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "fixed_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "introduced_failure_ids": [
+        "schema:MISSING_FIELD:action_space",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "MISSING_FIELD"
+        ],
+        "failure_ids": [
+          "schema:MISSING_FIELD:action_space",
+          "schema:MISSING_FIELD:observation",
+          "schema:MISSING_FIELD:termination"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "action_space",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "observation",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "termination",
+            "message": "Field required"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"version\": \"1.0\",\n  \"environment_type\": \"collection_delivery\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 7,\n    \"height\": 7\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 8,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 4,\n      \"role\": \"waypoint\",\n      \"ordered\": false\n    }\n  }\n}\n```",
+      "input_tokens": 294,
+      "output_tokens": 2368,
+      "total_tokens": 2662,
+      "latency_seconds": 15.3058
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "e75d0092f5072793440f21e9baeabb0f4d3a3ae8adc8efbbfe867b1f8ef97fba",
+      "error_codes_supplied": [
+        "MISSING_FIELD"
+      ],
+      "failure_ids_supplied": [
+        "schema:MISSING_FIELD:action_space",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "fixed_failure_ids": [
+        "schema:MISSING_FIELD:action_space",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "introduced_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "generation",
+        "error_codes": [
+          "NO_JSON_OBJECT"
+        ],
+        "failure_ids": [
+          "generation:NO_JSON_OBJECT:$"
+        ],
+        "errors": [
+          {
+            "stage": "generation",
+            "code": "NO_JSON_OBJECT",
+            "path": "$",
+            "message": "repair response contained no JSON object"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"environment_type\": \"collection_delivery\",\n  \"grid\": {\n    \"height\": 7,\n    \"width\": 7\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 8,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 4,\n      \"ordered\": false,\n      \"role\": \"waypoint\"\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"n\": 4\n  ",
+      "input_tokens": 231,
+      "output_tokens": 4092,
+      "total_tokens": 4323,
+      "latency_seconds": 21.6404
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "collection_delivery",
+    "seed": 0,
+    "grid": {
+      "width": 7,
+      "height": 7
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 8,
+        "hazard": false
+      },
+      "targets": {
+        "count": 4,
+        "role": "waypoint",
+        "ordered": false
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-A-008",
+  "family": "collection_delivery",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {},
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": "sandbox execution: Traceback (most recent call last):\n  File \"<string>\", line 26, in <module>\n  File \"/tmp/envforge_sandbox_xzbpb9pr/generated_env.py\", line 37, in __init__\n    self.observation_space = spaces.Box(\n     ",
+  "timing": {
+    "seconds": 8.57
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.w = 8\n        self.h = 8\n\n        # Actions: 0=up, 1=right, 2=down, 3=left, 4=interact (pickup/deliver)\n        self.action_space = spaces.Discrete(5)\n\n        # Observation:\n        # (ax, ay, has0, has1, has2, has3, delivered0, delivered1, delivered2, delivered3, at_delivery)\n        self.pickups = [(1, 1), (2, 6), (6, 2), (5, 5)]\n        self.delivery = (7, 7)\n        self.start = (0, 0)\n\n        # Exactly 5 walls (obstacles)\n        self.walls = {(1, 0), (3, 3), (4, 3), (5, 1), (6, 6)}\n        self.walls.discard(self.start)\n        self.walls.discard(self.delivery)\n        for p in self.pickups:\n            self.walls.discard(p)\n\n        self.max_steps = 200\n\n        self.step_cost = -0.05\n        self.invalid_move_penalty = -1.0\n        self.pick_reward = 3.0\n        self.delivery_reward = 20.0\n\n        self._moves = ((0, -1), (1, 0), (0, 1), (-1, 0))\n\n        self.observation_space = spaces.Box(\n            low=np.array([0.0, 0.0] + [0.0] * 8 + [0.0], dtype=np.float64),\n            high=np.array([7.0, 7.0] + [1.0] * 8 + [1.0], dtype=np.float64),\n            shape=(10,),\n            dtype=np.float64,\n        )\n        # Note: observation vector length 10:\n        # [0]=ax [1]=ay\n        # [2..5]=has flags (4)\n        # [6..9]=delivered flags (4)\n        # at_delivery included by encoding as delivered flags? Actually we need 11.\n        # We'll instead embed at_delivery into last delivered flag slot by using a separate 10-dim:\n        # Use: (ax, ay, has0..has3, delivered0..delivered2, at_delivery)\n        # But spec above is 10. Let's implement a consistent 10-dim:\n        # (ax, ay, has0..has3, delivered0..delivered2, at_delivery) => 2 + 4 + 3 + 1 = 10.\n\n        # We'll use that representation.\n        self._pos = None\n        self._steps = 0\n        self._has = None\n        self._delivered = None  # length 4\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        self._has = np.zeros(4, dtype=bool)\n        self._delivered = np.zeros(4, dtype=bool)\n        return self._obs(), {}\n\n    def step(self, action):\n        action = int(action)\n        reward = float(self.step_cost)\n        terminated = False\n\n        if action in (0, 1, 2, 3):\n            dx, dy = self._moves[action]\n            x, y = self._pos\n            nx, ny = x + dx, y + dy\n\n            if 0 <= nx < self.w and 0 <= ny < self.h and (nx, ny) not in self.walls:\n                self._pos = (nx, ny)\n            else:\n                reward += float(self.invalid_move_penalty)\n\n        else:\n            # interact\n            if self._pos == self.delivery:\n                # Deliver any carried, not-yet-delivered packages.\n                # Each package delivered yields +20. Episode ends when all delivered.\n                for i in range(4):\n                    if self._has[i] and (not self._delivered[i]):\n                        self._has[i] = False\n                        self._delivered[i] = True\n                        reward += float(self.delivery_reward)\n                if self._delivered.all():\n                    terminated = True\n            else:\n                # Pickup at matching pickup cells if not already delivered/held.\n                for i, p in enumerate(self.pickups):\n                    if self._pos == p and (not self._delivered[i]) and (not self._has[i]):\n                        self._has[i] = True\n                        reward += float(self.pick_reward)\n\n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        ax, ay = self._pos\n        at_delivery = 1.0 if self._pos == self.delivery else 0.0\n        has = self._has.astype(np.float64)  # len 4\n\n        # Delivered flags: include only first 3 delivered flags (len 3) + at_delivery (1)\n        # Total dims: 2 + 4 + 3 + 1 = 10\n        delivered3 = self._delivered[:3].astype(np.float64)\n\n        return np.array([ax, ay, has[0], has[1], has[2], has[3],\n                         delivered3[0], delivered3[1], delivered3[2], at_delivery], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": false,
+    "stage": "execution",
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 26, in <module>\n  File \"/tmp/envforge_sandbox_xzbpb9pr/generated_env.py\", line 37, in __init__\n    self.observation_space = spaces.Box(\n                             ^^^^^^^^^^^\n  File \"/benchmarks/.venv/lib/python3.11/site-packages/gymnasium/spaces/box.py\", line 151, in __init__\n    raise ValueError(\nValueError: Box low.shape doesn't match provided shape, low.shape=(11,), shape=(10,)\n"
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

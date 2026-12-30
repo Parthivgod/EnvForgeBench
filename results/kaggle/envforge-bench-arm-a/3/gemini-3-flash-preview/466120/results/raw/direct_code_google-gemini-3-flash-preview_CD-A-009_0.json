@@ -1,0 +1,61 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-A-009",
+  "family": "collection_delivery",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "google/gemini-3-flash-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 16.23
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = 4\n        self.height = 4\n        # Actions: 0: Up, 1: Down, 2: Left, 3: Right, 4: Pickup\n        self.action_space = spaces.Discrete(5)\n        # Observation: [agent_x, agent_y, package_x, package_y, has_package]\n        self.observation_space = spaces.Box(0.0, 4.0, shape=(5,), dtype=np.float64)\n        \n        self.start_pos = (0, 0)\n        self.package_pos = (1, 0)  # Adjacent to start\n        self.goal_pos = (3, 3)     # Opposite corner\n        \n        self.max_steps = 40\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._agent_pos = self.start_pos\n        self._has_package = False\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        reward = -0.1  # Small step penalty to encourage efficiency\n        terminated = False\n        action = int(action)\n\n        if action < 4:\n            # Movement\n            dx, dy = self._moves[action]\n            nx, ny = self._agent_pos[0] + dx, self._agent_pos[1] + dy\n            if 0 <= nx < self.width and 0 <= ny < self.height:\n                self._agent_pos = (nx, ny)\n        elif action == 4:\n            # Pickup logic\n            if not self._has_package and self._agent_pos == self.package_pos:\n                self._has_package = True\n                reward += 5.0\n\n        # Delivery logic\n        if self._has_package and self._agent_pos == self.goal_pos:\n            reward += 25.0\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n        \n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array([\n            float(self._agent_pos[0]), \n            float(self._agent_pos[1]),\n            float(self.package_pos[0]), \n            float(self.package_pos[1]),\n            1.0 if self._has_package else 0.0\n        ], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 5,
+    "obs_shape": [
+      5
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

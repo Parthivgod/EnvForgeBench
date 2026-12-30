@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+
 import pytest
 from pydantic import ValidationError
 
@@ -45,6 +47,20 @@ class TestKnownBad:
         data = good_spec_dict()
         data["action_space"]["actions"] = ["up", "jump", "teleport"]
         with pytest.raises(ValidationError):
+            load_spec(data)
+
+    @pytest.mark.parametrize("environment_type", ["grid_navigation", "resource_task"])
+    def test_interact_rejected_for_unsupported_family(self, environment_type: str):
+        data = copy.deepcopy(good_spec_dict())
+        data["environment_type"] = environment_type
+        data["action_space"]["actions"].append("interact")
+        if environment_type == "resource_task":
+            data["resource"] = {
+                "type": "battery",
+                "initial_level": 20,
+                "cost_per_move": 1,
+            }
+        with pytest.raises(ValidationError, match="does not support the 'interact' action"):
             load_spec(data)
 
     def test_grid_too_small_for_objects_rejected(self):

@@ -1,0 +1,5 @@
+sensitivity_driver,case_count,case_fraction
+return_threshold+success_threshold,48,0.4247787610619469
+return_threshold+success_threshold+exploit_flag,18,0.1592920353982301
+success_threshold,21,0.18584070796460178
+success_threshold+exploit_flag,26,0.23008849557522124

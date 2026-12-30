@@ -1,0 +1,67 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-C-010",
+  "family": "grid_navigation",
+  "difficulty_tier": "C",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 8.32
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.w = 12\n        self.h = 12\n\n        # Actions: 0=up, 1=right, 2=down, 3=left\n        self.action_space = spaces.Discrete(4)\n\n        # Observation: (agent_x, agent_y, goal_x, goal_y)\n        self.observation_space = spaces.Box(\n            low=0.0,\n            high=11.0,\n            shape=(4,),\n            dtype=np.float64,\n        )\n\n        self.start = (1, 10)   # near bottom-left\n        self.goal = (10, 1)    # far corner (top-right-ish)\n\n        # Maze walls (deterministic) with narrow passages.\n        # Includes at least 18 walls; layout creates corridors.\n        walls = set()\n\n        # Border walls to force corridor navigation (still within grid checks).\n        border = {(x, 0) for x in range(self.w)} | {(x, self.h - 1) for x in range(self.w)} | \\\n                 {(0, y) for y in range(self.h)} | {(self.w - 1, y) for y in range(self.h)}\n        walls |= border\n\n        # Internal partitions with gaps (doors) to form narrow passages.\n        # Vertical block cluster around x=3\n        for y in range(1, 11):\n            if y not in (2, 7):  # doors/gaps\n                walls.add((3, y))\n\n        # Vertical block cluster around x=6\n        for y in range(1, 11):\n            if y not in (4, 8):  # doors/gaps\n                walls.add((6, y))\n\n        # Vertical block cluster around x=8\n        for y in range(1, 11):\n            if y not in (3, 9):  # doors/gaps\n                walls.add((8, y))\n\n        # Horizontal block cluster around y=4\n        for x in range(1, 11):\n            if x not in (2, 7):  # doors/gaps\n                walls.add((x, 4))\n\n        # Horizontal block cluster around y=7\n        for x in range(1, 11):\n            if x not in (1, 5, 9):  # doors/gaps\n                walls.add((x, 7))\n\n        # Horizontal block cluster around y=9 (near bottom)\n        for x in range(1, 11):\n            if x not in (4, 10):  # doors/gaps\n                walls.add((x, 9))\n\n        # Ensure start/goal are not walls.\n        walls.discard(self.start)\n        walls.discard(self.goal)\n\n        self.walls = walls\n        self.max_steps = 250\n\n        # Prefer shorter paths:\n        # small step cost, mild penalty when blocked (agent stays in place).\n        self.step_cost = -0.03\n        self.blocked_penalty = -0.07\n        self.goal_reward = 10.0\n\n        self._moves = ((0, -1), (1, 0), (0, 1), (-1, 0))\n        self._pos = None\n        self._steps = 0\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = float(self.step_cost)\n        terminated = False\n\n        # Move only if within bounds and not blocked by a wall.\n        if 0 <= nx < self.w and 0 <= ny < self.h and (nx, ny) not in self.walls:\n            self._pos = (nx, ny)\n        else:\n            reward += float(self.blocked_penalty)\n\n        if self._pos == self.goal:\n            reward += float(self.goal_reward)\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        ax, ay = self._pos\n        gx, gy = self.goal\n        return np.array([ax, ay, gx, gy], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": false,
+    "action_n": 4,
+    "obs_shape": [
+      4
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

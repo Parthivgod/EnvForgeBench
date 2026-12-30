@@ -5,11 +5,9 @@ from __future__ import annotations
 
 import json
 
-import pytest
-
 from envforge.generation.backends import EchoBackend
 from envforge.generation.direct_code import extract_code_block, generate_and_check
-from envforge.generation.repair import run_full_validation, run_repair_loop
+from envforge.generation.repair import run_repair_loop
 from envforge.generation.structured import extract_json, generate_dsl
 from envforge.generation.prompt_templates import (
     DIRECT_CODE_FEW_SHOT,

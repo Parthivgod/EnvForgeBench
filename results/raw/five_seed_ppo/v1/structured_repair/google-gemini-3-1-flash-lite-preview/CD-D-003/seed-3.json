@@ -1,0 +1,63 @@
+{
+  "experiment_version": "1.0",
+  "source_record": "results\\kaggle\\envforge-bench-arm-c\\3\\gemini-3.1-flash-lite-preview\\466293\\results\\raw\\structured_repair_google-gemini-3-1-flash-lite-preview_CD-D-003_0.json",
+  "source_record_sha256": "31d4ec4c6ef3253c1732e09d77ac4b0b2845771337eea7b933fe853247067108",
+  "environment_sha256": "6d3aedd0f638f3fa36c988e7aed4c1ec27b3e3477822d4bef02d27f1f01a3dea",
+  "task_id": "CD-D-003",
+  "family": "collection_delivery",
+  "difficulty_tier": "D",
+  "method": "structured_repair",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "rl_seed": 3,
+  "timesteps": 8000,
+  "ppo_device": "cpu",
+  "reused_original_seed_zero": false,
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "metrics": {
+    "algorithm": "PPO",
+    "timesteps": 8000,
+    "baseline_return": -72.19999999999949,
+    "trained_return": -20.00000000000015,
+    "baseline_success_rate": 0.0,
+    "trained_success_rate": 0.0,
+    "baseline_episode_length": 400.0,
+    "trained_episode_length": 400.0,
+    "return_improvement": 52.19999999999934,
+    "success_improvement": 0.0,
+    "learning_curve": [
+      {
+        "timestep": 1600.0,
+        "mean_return": -20.00000000000015,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 3200.0,
+        "mean_return": -20.00000000000015,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 4800.0,
+        "mean_return": -20.00000000000015,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 6400.0,
+        "mean_return": -20.00000000000015,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 8000.0,
+        "mean_return": -20.00000000000015,
+        "success_rate": 0.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "success improvement 0.000 < 0.2; result explained by a suspected reward exploit",
+    "exploit_suspected": true
+  }
+}

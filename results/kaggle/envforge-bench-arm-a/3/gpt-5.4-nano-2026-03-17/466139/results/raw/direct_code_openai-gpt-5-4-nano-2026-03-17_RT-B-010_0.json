@@ -1,0 +1,105 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "RT-B-010",
+  "family": "resource_task",
+  "difficulty_tier": "B",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 8000,
+    "baseline_return": -12.799999999999999,
+    "trained_return": -10.700000000000001,
+    "baseline_success_rate": 1.0,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 21.0,
+    "trained_episode_length": 14.0,
+    "return_improvement": 2.099999999999998,
+    "success_improvement": 0.0,
+    "learning_curve": [
+      {
+        "timestep": 1600.0,
+        "mean_return": -44.74999999999993,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 3200.0,
+        "mean_return": -10.700000000000001,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 4800.0,
+        "mean_return": -10.700000000000001,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 6400.0,
+        "mean_return": -10.700000000000001,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 8000.0,
+        "mean_return": -10.700000000000001,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "success improvement 0.000 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 25.25
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.w = 10\n        self.h = 6\n\n        # Actions: 0=up,1=right,2=down,3=left\n        self.action_space = spaces.Discrete(4)\n\n        self.start = (0, 3)\n        self.exit = (9, 3)\n\n        # Obstacles (deterministic)\n        self.obstacles = {\n            (2, 1), (2, 2), (2, 4), (2, 5),\n            (4, 0), (4, 1), (4, 5),\n            (5, 2), (6, 2),\n            (7, 1), (7, 3),\n        }\n        self.obstacles.discard(self.start)\n        self.obstacles.discard(self.exit)\n\n        # One charging alcove (restores full energy)\n        self.charging = {(6, 4)}\n        self.obstacles -= self.charging\n\n        # Energy-limited patrol\n        self.max_energy = 14\n        self.cost_per_move = 1\n\n        self.max_steps = 160\n\n        # Rewards\n        self.step_cost = -0.05\n        self.invalid_penalty = -0.25\n        self.out_of_energy_penalty = -10.0\n        self.exit_reward = 10.0\n\n        self._moves = ((0, -1), (1, 0), (0, 1), (-1, 0))\n\n        # Observation: (ax, ay, energy, at_charging, at_exit)\n        low = np.array([0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)\n        high = np.array([9.0, 5.0, float(self.max_energy), 1.0, 1.0], dtype=np.float64)\n        self.observation_space = spaces.Box(low=low, high=high, shape=(5,), dtype=np.float64)\n\n        self._pos = None\n        self._energy = None\n        self._steps = 0\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._energy = int(self.max_energy)\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        action = int(action)\n        reward = float(self.step_cost)\n        terminated = False\n\n        # If already out of energy\n        if self._energy < self.cost_per_move:\n            reward += float(self.out_of_energy_penalty)\n            terminated = True\n        else:\n            dx, dy = self._moves[action]\n            x, y = self._pos\n            nx, ny = x + dx, y + dy\n\n            # Move only if in bounds and not an obstacle\n            if 0 <= nx < self.w and 0 <= ny < self.h and (nx, ny) not in self.obstacles:\n                self._pos = (nx, ny)\n                self._energy -= int(self.cost_per_move)\n\n                # Recharge if in alcove\n                if self._pos in self.charging:\n                    self._energy = int(self.max_energy)\n\n            else:\n                reward += float(self.invalid_penalty)\n\n            # Check exit\n            if (not terminated) and self._pos == self.exit:\n                reward += float(self.exit_reward)\n                terminated = True\n\n            # Check energy depletion\n            if (not terminated) and self._energy < self.cost_per_move:\n                reward += float(self.out_of_energy_penalty)\n                terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        ax, ay = self._pos\n        at_charging = 1.0 if self._pos in self.charging else 0.0\n        at_exit = 1.0 if self._pos == self.exit else 0.0\n        return np.array([float(ax), float(ay), float(self._energy), at_charging, at_exit], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      5
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

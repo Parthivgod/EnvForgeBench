@@ -91,18 +91,19 @@ def test_frozen_config_loads_and_is_pinned():
     assert (t.min_timesteps, t.max_timesteps) == (15000, 30000)
 
 
-def test_regeneneration_is_stable():
-    """The authoring script must reproduce the frozen JSONL byte-for-byte."""
+def test_regeneration_is_stable(tmp_path):
+    """Reproduce frozen JSONL in isolation, allowing platform line endings."""
+    import shutil
     import subprocess
     import sys
-    import tempfile
 
-    before_p = (BENCH_DIR / "prompts.jsonl").read_bytes()
-    before_a = (BENCH_DIR / "annotations.jsonl").read_bytes()
+    script = shutil.copyfile(BENCH_DIR / "author_prompts.py", tmp_path / "author_prompts.py")
     result = subprocess.run(
-        [sys.executable, str(BENCH_DIR / "author_prompts.py")],
-        capture_output=True, text=True, cwd=str(BENCH_DIR),
+        [sys.executable, str(script)],
+        capture_output=True, text=True, cwd=tmp_path,
     )
     assert result.returncode == 0, result.stderr
-    assert (BENCH_DIR / "prompts.jsonl").read_bytes() == before_p
-    assert (BENCH_DIR / "annotations.jsonl").read_bytes() == before_a
+    for name in ("prompts.jsonl", "annotations.jsonl"):
+        frozen = (BENCH_DIR / name).read_bytes().replace(b"\r\n", b"\n")
+        regenerated = (tmp_path / name).read_bytes().replace(b"\r\n", b"\n")
+        assert regenerated == frozen

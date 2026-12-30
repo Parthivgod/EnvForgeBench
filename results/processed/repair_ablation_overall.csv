@@ -1,0 +1,4 @@
+model,n,initial_failures,repair_attempts,no_repair_success_count,no_repair_success_rate,one_repair_success_count,one_repair_success_rate,three_repair_success_count,three_repair_success_rate,success_on_attempt_1,success_on_attempt_2,success_on_attempt_3,cases_with_regression,mean_input_tokens_per_successful_attempt,mean_output_tokens_per_successful_attempt,mean_latency_seconds_per_successful_attempt
+google/gemini-3-flash-preview,120,17,41,103,0.8583333333333333,108,0.9,108,0.9,5,0,0,12,554.0,1849.6,11.81266
+google/gemini-3.1-flash-lite-preview,120,12,24,108,0.9,114,0.95,114,0.95,6,0,0,5,441.6666666666667,373.5,2.121966666666667
+openai/gpt-5.4-nano-2026-03-17,120,82,124,38,0.31666666666666665,96,0.8,106,0.8833333333333333,58,6,4,22,474.13235294117646,344.70588235294116,2.9533014705882352

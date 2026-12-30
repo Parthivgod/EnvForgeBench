@@ -1,0 +1,280 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "66ac44ad058d2d0151ab0ca81e2100e057fec52815773db4a396b27e5cfcd11e",
+  "source_record_sha256": "8ad02459fdd0788691eca8e3c0afb9c16964de9b21a22af65acdb8f6ec777d07",
+  "task_id": "RT-B-010",
+  "family": "resource_task",
+  "difficulty_tier": "B",
+  "model": "google/gemini-3-flash-preview",
+  "failure_class_before_repair": "reachability",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "errors": [
+        {
+          "code": "INFEASIBLE_RESOURCE_BUDGET",
+          "message": "no path to the goal stays within the configured resource budget (including recharge cells)",
+          "path": "resource",
+          "stage": "reachability"
+        }
+      ],
+      "failure_class": "reachability",
+      "failure_ids": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "generation",
+      "error_codes": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "errors": [
+        {
+          "stage": "generation",
+          "code": "NO_JSON_OBJECT",
+          "path": "$",
+          "message": "repair response contained no JSON object"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "generation",
+      "error_codes": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "errors": [
+        {
+          "stage": "generation",
+          "code": "NO_JSON_OBJECT",
+          "path": "$",
+          "message": "repair response contained no JSON object"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "bb92823e4fe3d50225ef8bd36d15c59528caf17214219d4442ac98ee827bf8f3",
+      "error_codes_supplied": [
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "failure_ids_supplied": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "fixed_failure_ids": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "introduced_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "generation",
+        "error_codes": [
+          "NO_JSON_OBJECT"
+        ],
+        "failure_ids": [
+          "generation:NO_JSON_OBJECT:$"
+        ],
+        "errors": [
+          {
+            "stage": "generation",
+            "code": "NO_JSON_OBJECT",
+            "path": "$",
+            "message": "repair response contained no JSON object"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"version\": \"1.0\",\n  \"environment_type\": \"resource_task\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 10,\n    \"height\": 10\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 6,\n      \"hazard\": false\n    },\n    \"goal\": {\n      \"type\": \"single_target\",\n      \"position\": [9, 9]\n    }\n  },\n  \"action_space\": {\n    ",
+      "input_tokens": 576,
+      "output_tokens": 4092,
+      "total_tokens": 4668,
+      "latency_seconds": 27.5877
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "e17897ab654937b426833b62da8b43e5b7ebca2bc9bb0feceb7585b3dbf1fffb",
+      "error_codes_supplied": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids_supplied": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "fixed_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "introduced_failure_ids": [
+        "schema:FORBIDDEN_FIELD:agent.initial_resource",
+        "schema:FORBIDDEN_FIELD:objects.charging_alcove",
+        "schema:FORBIDDEN_FIELD:resource_dynamics",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD",
+          "MISSING_FIELD"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:agent.initial_resource",
+          "schema:FORBIDDEN_FIELD:objects.charging_alcove",
+          "schema:FORBIDDEN_FIELD:resource_dynamics",
+          "schema:MISSING_FIELD:observation",
+          "schema:MISSING_FIELD:termination"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "agent.initial_resource",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.charging_alcove",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "observation",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "termination",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "resource_dynamics",
+            "message": "Extra inputs are not permitted"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"version\": \"1.0\",\n  \"environment_type\": \"resource_task\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 10,\n    \"height\": 10\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0],\n    \"initial_resource\": 12\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 6,\n      \"hazard\": false\n    },\n    \"goal\": {\n      \"type\": \"single_target\",\n      \"position\": [9, 9]\n    },\n    \"charging_alcove\": {\n      \"type\": \"resource_station\",\n      \"position\": [5, 5],\n      \"value\": 20\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\"up\", \"down\", \"left\", \"right\"]\n  },\n  \"resource_dynamics\": {\n    \"step_cost\": 1,\n    \"out_of_resource_penalty\": -50\n  }\n}\n```",
+      "input_tokens": 285,
+      "output_tokens": 1690,
+      "total_tokens": 1975,
+      "latency_seconds": 12.6624
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "6d011a2624ce4f9847fa3424e85035b8de7cde1364b5eb06bd64c7a0770175d4",
+      "error_codes_supplied": [
+        "FORBIDDEN_FIELD",
+        "MISSING_FIELD"
+      ],
+      "failure_ids_supplied": [
+        "schema:FORBIDDEN_FIELD:agent.initial_resource",
+        "schema:FORBIDDEN_FIELD:objects.charging_alcove",
+        "schema:FORBIDDEN_FIELD:resource_dynamics",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "fixed_failure_ids": [
+        "schema:FORBIDDEN_FIELD:agent.initial_resource",
+        "schema:FORBIDDEN_FIELD:objects.charging_alcove",
+        "schema:FORBIDDEN_FIELD:resource_dynamics",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "introduced_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "generation",
+        "error_codes": [
+          "NO_JSON_OBJECT"
+        ],
+        "failure_ids": [
+          "generation:NO_JSON_OBJECT:$"
+        ],
+        "errors": [
+          {
+            "stage": "generation",
+            "code": "NO_JSON_OBJECT",
+            "path": "$",
+            "message": "repair response contained no JSON object"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"action_space\": {\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\"\n    ],\n    \"type\": \"discrete\"\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"environment_type\": \"resource_task\",\n  \"grid\": {\n    \"height\": 10,\n    \"width\": 10\n  },\n  \"objects\": {\n    \"goal\": {\n      \"position\": [9, 9],\n      \"type\": \"single_target\"\n    ",
+      "input_tokens": 338,
+      "output_tokens": 4092,
+      "total_tokens": 4430,
+      "latency_seconds": 30.2504
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "resource_task",
+    "seed": 0,
+    "grid": {
+      "width": 10,
+      "height": 10
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ],
+      "initial_resource": 12
+    },
+    "objects": {
+      "obstacles": {
+        "count": 6,
+        "hazard": false
+      },
+      "goal": {
+        "type": "single_target",
+        "position": [
+          9,
+          9
+        ]
+      },
+      "charging_alcove": {
+        "type": "resource_station",
+        "position": [
+          5,
+          5
+        ],
+        "value": 20
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    "resource_dynamics": {
+      "step_cost": 1,
+      "out_of_resource_penalty": -50
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "b90df724ca6a432829c3ef10f3f2e36f9bbb96ac4c7769c0b98d76b4ab99da02",
+  "source_record_sha256": "afff6372462ebf49d268bbd95e566ea7113379b8f747dba2b79468ebdb1fbe21",
+  "task_id": "GN-A-005",
+  "family": "grid_navigation",
+  "difficulty_tier": "A",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "failure_class_before_repair": "none",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    },
+    "one_repair": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    },
+    "up_to_three_repairs": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    }
+  },
+  "attempts": [],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "environment_type": "grid_navigation",
+    "grid": {
+      "height": 4,
+      "width": 4
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          3,
+          3
+        ],
+        "type": "single_target"
+      }
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_goal_position": true,
+      "include_resource_level": false,
+      "include_target_state": true
+    },
+    "resource": null,
+    "reward": {
+      "goal_reached": 5.0,
+      "hazard_penalty": -5.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.2,
+      "successful_delivery": 0.0,
+      "target_collected": 0.0
+    },
+    "seed": 0,
+    "termination": {
+      "max_steps": 20,
+      "success_condition": "goal_reached"
+    },
+    "version": "1.0"
+  }
+}

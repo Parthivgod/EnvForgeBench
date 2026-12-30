@@ -1,0 +1,138 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "38f933efa85ec2c46182b79b9d9e50f024308849cd7924da18f704a0a642318c",
+  "source_record_sha256": "371078b9ccb8e881829aad331053320241a33c2a54e60da172279a79850b0b87",
+  "task_id": "GN-D-001",
+  "family": "grid_navigation",
+  "difficulty_tier": "D",
+  "model": "google/gemini-3-flash-preview",
+  "failure_class_before_repair": "schema",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "errors": [
+        {
+          "code": "FAMILY_INCONSISTENT",
+          "message": "Value error, collection_delivery requires a delivery_zone goal",
+          "path": "$",
+          "stage": "schema"
+        }
+      ],
+      "failure_class": "schema",
+      "failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": true,
+      "failure_class": "none",
+      "error_codes": [],
+      "failure_ids": [],
+      "errors": []
+    },
+    "up_to_three_repairs": {
+      "passed": true,
+      "failure_class": "none",
+      "error_codes": [],
+      "failure_ids": [],
+      "errors": []
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "405aa4708f6ffda14dc2e862272e295349a6e2766b1003498b9349a67bc91da0",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": true,
+        "failure_class": "none",
+        "error_codes": [],
+        "failure_ids": [],
+        "errors": []
+      },
+      "response": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"collection_delivery\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 8,\n    \"height\": 8\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 6,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 4,\n      \"role\": \"waypoint\",\n      \"ordered\": false\n    },\n    \"goal\": {\n      \"type\": \"delivery_zone\",\n      \"position\": [7, 7]\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\"up\", \"down\", \"left\", \"right\", \"interact\"]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_target_state\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false\n  },\n  \"reward\": {\n    \"goal_reached\": 30.0,\n    \"target_collected\": 2.0,\n    \"successful_delivery\": 0.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.1,\n    \"hazard_penalty\": -10.0\n  },\n  \"resource\": null,\n  \"termination\": {\n    \"success_condition\": \"goal_reached\",\n    \"max_steps\": 100\n  }\n}",
+      "input_tokens": 540,
+      "output_tokens": 1199,
+      "total_tokens": 1739,
+      "latency_seconds": 6.1136
+    }
+  ],
+  "successful_repair_attempt": 1,
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "collection_delivery",
+    "seed": 0,
+    "grid": {
+      "width": 8,
+      "height": 8
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 6,
+        "hazard": false
+      },
+      "targets": {
+        "count": 4,
+        "role": "waypoint",
+        "ordered": false
+      },
+      "goal": {
+        "type": "delivery_zone",
+        "position": [
+          7,
+          7
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "interact"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": false
+    },
+    "reward": {
+      "goal_reached": 30.0,
+      "target_collected": 2.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.1,
+      "hazard_penalty": -10.0
+    },
+    "resource": null,
+    "termination": {
+      "success_condition": "goal_reached",
+      "max_steps": 100
+    }
+  }
+}

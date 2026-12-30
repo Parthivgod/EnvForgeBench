@@ -1,0 +1,67 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-A-007",
+  "family": "grid_navigation",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 5.39
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.w = 9\n        self.h = 9\n\n        # Actions: 0=up, 1=right, 2=down, 3=left\n        self.action_space = spaces.Discrete(4)\n\n        # Observation: (agent_x, agent_y, goal_x, goal_y)\n        self.observation_space = spaces.Box(\n            low=0.0,\n            high=8.0,\n            shape=(4,),\n            dtype=np.float64,\n        )\n\n        self.start = (8, 0)   # left edge, bottom-left quadrant\n        self.goal = (0, 8)    # opposite diagonal\n\n        # Exactly 7 deterministic wall cells (not start/goal).\n        self.walls = {\n            (7, 1),\n            (6, 2),\n            (6, 4),\n            (5, 3),\n            (4, 6),\n            (3, 5),\n            (2, 7),\n        }\n\n        # Ensure there is a path (this layout is intended not to block all paths).\n        self.max_steps = 250\n        self.step_cost = -0.1\n        self._moves = ((0, -1), (1, 0), (0, 1), (-1, 0))\n\n        self._pos = None\n        self._steps = 0\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = float(self.step_cost)\n        terminated = False\n\n        # Block movement if outside grid or into a wall; otherwise move.\n        if 0 <= nx < self.w and 0 <= ny < self.h and (nx, ny) not in self.walls:\n            self._pos = (nx, ny)\n\n        if self._pos == self.goal:\n            reward += 10.0\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        ax, ay = self._pos\n        gx, gy = self.goal\n        return np.array([ax, ay, gx, gy], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": false,
+    "action_n": 4,
+    "obs_shape": [
+      4
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

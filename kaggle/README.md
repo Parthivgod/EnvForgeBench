@@ -44,10 +44,22 @@ kaggle b t run envforge-bench-arm-b -m <model-slug> --wait
 
 # 4. download results back into the repo
 kaggle b t download envforge-bench-arm-b -o ./results/kaggle -s
+
+# 5. validate the raw artifacts and rebuild the cross-arm/model table
+python kaggle/analyze_results.py
 ```
+
+The analyzer requires 120 unique raw records per run and rejects runs where
+all records failed before evaluation, even if Kaggle marked the kernel
+`COMPLETED`. Evaluated model-output failures remain in the comparison as
+benchmark data and are reported in `model_failure_count`.
 
 ## Documented deviations from the local framework
 
+- **Generation output cap**: all Kaggle arms use a frozen
+  `max_tokens=4096` API cap through the shared backend. Every raw record
+  stores this value as `generation_max_output_tokens`; changing it requires
+  rebuilding the shared dataset and re-pushing all arms.
 - **RL budget**: Kaggle tasks use 8,000 PPO timesteps (session-budget
   sized), not the local frozen 15k–30k. Results are labeled
   "learnability @ 8k steps (Kaggle budget)" everywhere they appear.

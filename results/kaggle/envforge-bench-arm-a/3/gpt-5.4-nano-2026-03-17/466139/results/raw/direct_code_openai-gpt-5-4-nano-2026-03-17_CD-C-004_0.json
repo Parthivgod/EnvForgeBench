@@ -1,0 +1,105 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-C-004",
+  "family": "collection_delivery",
+  "difficulty_tier": "C",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 8000,
+    "baseline_return": -15.744999999999996,
+    "trained_return": -11.000000000000023,
+    "baseline_success_rate": 1.0,
+    "trained_success_rate": 0.0,
+    "baseline_episode_length": 50.4,
+    "trained_episode_length": 220.0,
+    "return_improvement": 4.744999999999973,
+    "success_improvement": -1.0,
+    "learning_curve": [
+      {
+        "timestep": 1600.0,
+        "mean_return": -11.000000000000021,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 3200.0,
+        "mean_return": -11.000000000000021,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 4800.0,
+        "mean_return": -11.000000000000021,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 6400.0,
+        "mean_return": -11.000000000000021,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 8000.0,
+        "mean_return": -11.000000000000021,
+        "success_rate": 0.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "success improvement -1.000 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 29.23
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.w = 9\n        self.h = 9\n\n        # Actions: 0=up,1=right,2=down,3=left,4=interact(pick/deliver)\n        self.action_space = spaces.Discrete(5)\n\n        self.start = (0, 0)\n        self.dock = (8, 8)\n\n        # 3 packages to collect and deliver in any order (single-cart, one-at-a-time)\n        self.packages = [(1, 7), (3, 3), (6, 2)]\n        self.n_pkg = 3\n\n        # 8 shelves as impassable obstacles\n        self.shelves = {\n            (1, 0), (2, 1),\n            (3, 1), (5, 4),\n            (4, 5), (6, 6),\n            (7, 3), (2, 6),\n        }\n\n        # Hazardous spill cells: stepping on them terminates with penalty\n        # Must not touch while collecting/delivering.\n        self.spills = {\n            (0, 7),\n            (2, 3),\n            (4, 6),\n            (5, 2),\n            (7, 6),\n        }\n\n        # Ensure determinism and no overlap with start/dock/packages\n        self.shelves.discard(self.start)\n        self.shelves.discard(self.dock)\n        self.shelves.difference_update(set(self.packages))\n        self.spills.discard(self.start)\n        self.spills.discard(self.dock)\n        self.spills.difference_update(set(self.packages))\n\n        self.max_steps = 220\n\n        self.step_cost = -0.05\n        self.invalid_move_penalty = -0.25\n        self.hazard_penalty = -10.0\n        self.pick_reward = 4.0\n        self.delivery_reward = 25.0\n\n        self._moves = ((0, -1), (1, 0), (0, 1), (-1, 0))\n\n        # Observation:\n        # (ax, ay, has0..has2, delivered0..delivered2, at_dock)\n        low = [0.0, 0.0] + [0.0]*self.n_pkg + [0.0]*self.n_pkg + [0.0]\n        high = [float(self.w - 1), float(self.h - 1)] + [1.0]*self.n_pkg + [1.0]*self.n_pkg + [1.0]\n        self.observation_space = spaces.Box(\n            low=np.array(low, dtype=np.float64),\n            high=np.array(high, dtype=np.float64),\n            shape=(2 + 2*self.n_pkg + 1,),\n            dtype=np.float64,\n        )\n\n        self._pos = None\n        self._steps = 0\n        self._has = None           # bool[n_pkg] only one should be true at a time\n        self._delivered = None    # bool[n_pkg]\n        self._terminated_by_hazard = False\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        self._has = np.zeros(self.n_pkg, dtype=bool)\n        self._delivered = np.zeros(self.n_pkg, dtype=bool)\n        self._terminated_by_hazard = False\n        return self._obs(), {}\n\n    def step(self, action):\n        action = int(action)\n        reward = float(self.step_cost)\n        terminated = False\n\n        # Movement\n        if action in (0, 1, 2, 3):\n            dx, dy = self._moves[action]\n            x, y = self._pos\n            nx, ny = x + dx, y + dy\n\n            if 0 <= nx < self.w and 0 <= ny < self.h and (nx, ny) not in self.shelves:\n                self._pos = (nx, ny)\n            else:\n                reward += float(self.invalid_move_penalty)\n\n        # Interact: pickup at package cell if empty cart; deliver at dock\n        else:\n            if self._pos == self.dock:\n                # Deliver held package(s) (should be at most one); clear has\n                delivered_any = False\n                for i in range(self.n_pkg):\n                    if self._has[i] and (not self._delivered[i]):\n                        self._has[i] = False\n                        self._delivered[i] = True\n                        reward += float(self.delivery_reward)\n                        delivered_any = True\n                # Success when all delivered\n                if self._delivered.all():\n                    terminated = True\n                # If interacted at dock without holding, no extra reward/penalty besides step cost\n            else:\n                # Pickup if not carrying anything\n                if not self._has.any():\n                    for i, p in enumerate(self.packages):\n                        if self._pos == p and (not self._delivered[i]):\n                            self._has[i] = True\n                            reward += float(self.pick_reward)\n                            break\n\n        # Hazard check after movement/pickup (touching spill ends with penalty)\n        if not terminated and self._pos in self.spills:\n            reward += float(self.hazard_penalty)\n            terminated = True\n            self._terminated_by_hazard = True\n\n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        ax, ay = self._pos\n        at_dock = 1.0 if self._pos == self.dock else 0.0\n        return np.array(\n            [float(ax), float(ay)] +\n            self._has.astype(np.float64).tolist() +\n            self._delivered.astype(np.float64).tolist() +\n            [at_dock],\n            dtype=np.float64\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 5,
+    "obs_shape": [
+      9
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

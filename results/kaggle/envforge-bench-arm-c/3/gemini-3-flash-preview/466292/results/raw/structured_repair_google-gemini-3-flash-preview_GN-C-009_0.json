@@ -1,0 +1,39 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-C-009",
+  "family": "grid_navigation",
+  "difficulty_tier": "C",
+  "method": "structured_repair",
+  "model": "google/gemini-3-flash-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": false
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F1_SCHEMA_SYNTAX"
+  ],
+  "validator_reports": {},
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": null,
+  "error": "no JSON object in response",
+  "timing": {
+    "seconds": 25.35
+  },
+  "generated_raw": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"grid_navigation\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 10,\n    \"height\": 10\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 12,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 5,\n      \"role\": \"waypoint\",\n      \"ordered\": false\n    }\n  },\n  \"action_space\": {",
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

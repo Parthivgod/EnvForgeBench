@@ -1,0 +1,94 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "be3b3ee76c4022c069cfd69f46d017bcb5f476cb1bc4f64ff1f29cd81472e446",
+  "source_record_sha256": "c5eff062f23c7c8972786622dff563d86c4f8b0d8779ffa0e58c69362f722924",
+  "task_id": "GN-D-003",
+  "family": "grid_navigation",
+  "difficulty_tier": "D",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "failure_class_before_repair": "none",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    },
+    "one_repair": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    },
+    "up_to_three_repairs": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    }
+  },
+  "attempts": [],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "environment_type": "grid_navigation",
+    "grid": {
+      "height": 15,
+      "width": 15
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          14,
+          14
+        ],
+        "type": "single_target"
+      },
+      "obstacles": {
+        "count": 40,
+        "hazard": false
+      }
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_goal_position": true,
+      "include_resource_level": false,
+      "include_target_state": true
+    },
+    "resource": null,
+    "reward": {
+      "goal_reached": 100.0,
+      "hazard_penalty": -5.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.1,
+      "successful_delivery": 0.0,
+      "target_collected": 0.0
+    },
+    "seed": 0,
+    "termination": {
+      "max_steps": 500,
+      "success_condition": "goal_reached"
+    },
+    "version": "1.0"
+  }
+}

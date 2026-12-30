@@ -1,0 +1,67 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-D-010",
+  "family": "grid_navigation",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 6.47
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.w = 10\n        self.h = 10\n\n        # Actions: 0=up, 1=right, 2=down, 3=left\n        self.action_space = spaces.Discrete(4)\n\n        # Observation: (agent_x, agent_y, goal_x, goal_y)\n        self.observation_space = spaces.Box(\n            low=0.0,\n            high=9.0,\n            shape=(4,),\n            dtype=np.float64,\n        )\n\n        # Start and goal\n        self.start = (0, 0)\n        # Goal inside a \"pocket\" (enclosed region) with a single narrow entrance\n        self.goal = (6, 6)\n\n        # Walls elsewhere plus pocket walls; deterministic.\n        walls = set()\n\n        # Pocket walls form a 3x3 area around the goal at (6,6),\n        # making it a pocket with exactly one entrance cell to enter from outside.\n        # Pocket interior cells (walkable) include goal and surrounding interior:\n        pocket_interior = {(5, 5), (5, 6), (5, 7),\n                            (6, 5), (6, 6), (6, 7),\n                            (7, 5), (7, 6), (7, 7)}\n        # Surrounding pocket border cells become walls except one entrance.\n        pocket_border = {(x, y) for x in range(4, 9) for y in range(4, 9)} - pocket_interior\n\n        # Single entrance: open one border cell\n        entrance = (4, 6)  # from left into pocket\n        for cell in pocket_border:\n            if cell != entrance:\n                walls.add(cell)\n\n        # Add additional 10 walls elsewhere (not overlapping start/goal/pocket interior).\n        extra_walls = {\n            (2, 0), (2, 1),\n            (1, 2), (3, 2),\n            (4, 1), (5, 1),\n            (1, 4), (2, 4),\n            (3, 5), (4, 5),\n        }\n        walls |= extra_walls\n\n        walls.discard(self.start)\n        walls.discard(self.goal)\n\n        # Ensure entrance is not a wall and is within bounds\n        walls.discard(entrance)\n\n        self.obstacles = walls\n\n        self.max_steps = 250\n\n        # Rewards\n        self.step_cost = -0.1\n        self.blocked_penalty = -1.0\n        self.goal_reward = 10.0\n\n        self._moves = ((0, -1), (1, 0), (0, 1), (-1, 0))\n        self._pos = None\n        self._steps = 0\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n\n        reward = float(self.step_cost)\n        terminated = False\n\n        # Move if in bounds and not a wall; otherwise stay and penalize.\n        if 0 <= nx < self.w and 0 <= ny < self.h and (nx, ny) not in self.obstacles:\n            self._pos = (nx, ny)\n        else:\n            reward += float(self.blocked_penalty)\n\n        if self._pos == self.goal:\n            reward += float(self.goal_reward)\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        ax, ay = self._pos\n        gx, gy = self.goal\n        return np.array([ax, ay, gx, gy], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": false,
+    "action_n": 4,
+    "obs_shape": [
+      4
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

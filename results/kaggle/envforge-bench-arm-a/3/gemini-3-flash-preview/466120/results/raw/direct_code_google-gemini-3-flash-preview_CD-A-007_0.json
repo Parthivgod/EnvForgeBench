@@ -1,0 +1,61 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-A-007",
+  "family": "collection_delivery",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "google/gemini-3-flash-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 14.29
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = 6\n        self.height = 6\n        # Actions: 0: Up, 1: Down, 2: Left, 3: Right, 4: Interact\n        self.action_space = spaces.Discrete(5)\n        # Observation: [agent_x, agent_y, red_x, red_y, blue_x, blue_y, goal_x, goal_y, state]\n        # state: 0.0 (nothing), 1.0 (red picked), 2.0 (blue picked)\n        self.observation_space = spaces.Box(0.0, 6.0, shape=(9,), dtype=np.float64)\n        \n        self.start_pos = (0, 0)\n        self.red_pos = (1, 4)\n        self.blue_pos = (4, 1)\n        self.goal_pos = (5, 5)\n        \n        self.max_steps = 100\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._agent_pos = self.start_pos\n        self._task_state = 0  # 0: start, 1: red_picked, 2: blue_picked\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        reward = -0.1\n        terminated = False\n        \n        action = int(action)\n        if action < 4:\n            # Movement\n            dx, dy = self._moves[action]\n            nx, ny = self._agent_pos[0] + dx, self._agent_pos[1] + dy\n            if 0 <= nx < self.width and 0 <= ny < self.height:\n                self._agent_pos = (nx, ny)\n        elif action == 4:\n            # Interact\n            if self._task_state == 0 and self._agent_pos == self.red_pos:\n                self._task_state = 1\n                reward += 5.0\n            elif self._task_state == 1 and self._agent_pos == self.blue_pos:\n                self._task_state = 2\n                reward += 5.0\n            elif self._task_state == 2 and self._agent_pos == self.goal_pos:\n                reward += 20.0\n                terminated = True\n            else:\n                # Penalty for interacting in the wrong place or order\n                reward -= 0.5\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n        \n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array([\n            float(self._agent_pos[0]), \n            float(self._agent_pos[1]),\n            float(self.red_pos[0]), \n            float(self.red_pos[1]),\n            float(self.blue_pos[0]), \n            float(self.blue_pos[1]),\n            float(self.goal_pos[0]), \n            float(self.goal_pos[1]),\n            float(self._task_state)\n        ], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 5,
+    "obs_shape": [
+      9
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

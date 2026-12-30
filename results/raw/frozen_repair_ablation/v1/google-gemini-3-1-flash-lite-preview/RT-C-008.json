@@ -1,0 +1,347 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "620d45f663f86b956372ce2ef147946087bb6f20f1ac2021be664ea8771e09eb",
+  "source_record_sha256": "dbaf0ff667ebfc0103567cf407b9af13aa58c8bcc4b6387df2bdc93f5922b304",
+  "task_id": "RT-C-008",
+  "family": "resource_task",
+  "difficulty_tier": "C",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "failure_class_before_repair": "reachability",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "errors": [
+        {
+          "code": "INFEASIBLE_RESOURCE_BUDGET",
+          "message": "no path to the goal stays within the configured resource budget (including recharge cells)",
+          "path": "resource",
+          "stage": "reachability"
+        }
+      ],
+      "failure_class": "reachability",
+      "failure_ids": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "FORBIDDEN_FIELD"
+      ],
+      "failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.obstacles.positions",
+        "schema:FORBIDDEN_FIELD:objects.recharge_cells"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "FORBIDDEN_FIELD",
+          "path": "objects.obstacles.positions",
+          "message": "Extra inputs are not permitted"
+        },
+        {
+          "stage": "schema",
+          "code": "FORBIDDEN_FIELD",
+          "path": "objects.recharge_cells",
+          "message": "Extra inputs are not permitted"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "FORBIDDEN_FIELD",
+        "MISSING_FIELD"
+      ],
+      "failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.obstacles.positions",
+        "schema:FORBIDDEN_FIELD:objects.recharge_cells",
+        "schema:MISSING_FIELD:objects.obstacles.count"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "MISSING_FIELD",
+          "path": "objects.obstacles.count",
+          "message": "Field required"
+        },
+        {
+          "stage": "schema",
+          "code": "FORBIDDEN_FIELD",
+          "path": "objects.obstacles.positions",
+          "message": "Extra inputs are not permitted"
+        },
+        {
+          "stage": "schema",
+          "code": "FORBIDDEN_FIELD",
+          "path": "objects.recharge_cells",
+          "message": "Extra inputs are not permitted"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "006d7bdd100c83a28de7c13351cc901181bf4eba9aa6caa66e32334b88378c1c",
+      "error_codes_supplied": [
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "failure_ids_supplied": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "fixed_failure_ids": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "introduced_failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.obstacles.positions",
+        "schema:FORBIDDEN_FIELD:objects.recharge_cells"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:objects.obstacles.positions",
+          "schema:FORBIDDEN_FIELD:objects.recharge_cells"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.obstacles.positions",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.recharge_cells",
+            "message": "Extra inputs are not permitted"
+          }
+        ]
+      },
+      "response": "{\"version\": \"1.0\", \"environment_type\": \"resource_task\", \"seed\": 0, \"grid\": {\"width\": 9, \"height\": 9}, \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]}, \"objects\": {\"obstacles\": {\"count\": 7, \"hazard\": false, \"positions\": [[0, 4], [1, 4], [2, 4], [4, 4], [4, 3], [4, 2], [4, 1]]}, \"goal\": {\"type\": \"single_target\", \"position\": [8, 8]}, \"recharge_cells\": [[0, 5], [8, 0]]}, \"action_space\": {\"type\": \"discrete\", \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\"]}, \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true, \"include_target_state\": true, \"include_goal_position\": true, \"include_resource_level\": true}, \"reward\": {\"goal_reached\": 40.0, \"target_collected\": 0.0, \"successful_delivery\": 0.0, \"invalid_move\": -1.0, \"step_cost\": -0.05, \"hazard_penalty\": -5.0}, \"resource\": {\"type\": \"battery\", \"initial_level\": 8, \"cost_per_move\": 1, \"recharge_cells\": 2, \"exhausted_penalty\": -20.0}, \"termination\": {\"success_condition\": \"goal_reached\", \"max_steps\": 200}}",
+      "input_tokens": 462,
+      "output_tokens": 373,
+      "total_tokens": 835,
+      "latency_seconds": 2.3481
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "6b22dff2bb60df581083a6e13420fa136ed58d62856310c68154830111c0794e",
+      "error_codes_supplied": [
+        "FORBIDDEN_FIELD"
+      ],
+      "failure_ids_supplied": [
+        "schema:FORBIDDEN_FIELD:objects.obstacles.positions",
+        "schema:FORBIDDEN_FIELD:objects.recharge_cells"
+      ],
+      "fixed_failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.obstacles.positions"
+      ],
+      "introduced_failure_ids": [
+        "schema:INVALID_VALUE:objects.obstacles"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD",
+          "INVALID_VALUE"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:objects.recharge_cells",
+          "schema:INVALID_VALUE:objects.obstacles"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "INVALID_VALUE",
+            "path": "objects.obstacles",
+            "message": "Input should be a valid dictionary or instance of ObstaclesConfig"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.recharge_cells",
+            "message": "Extra inputs are not permitted"
+          }
+        ]
+      },
+      "response": "{\n  \"action_space\": {\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"wait\"\n    ],\n    \"type\": \"discrete\"\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      0\n    ]\n  },\n  \"environment_type\": \"resource_task\",\n  \"grid\": {\n    \"height\": 9,\n    \"width\": 9\n  },\n  \"objects\": {\n    \"goal\": {\n      \"position\": [\n        8,\n        8\n      ],\n      \"type\": \"single_target\"\n    },\n    \"obstacles\": [\n      [0, 4],\n      [1, 4],\n      [2, 4],\n      [4, 4],\n      [4, 3],\n      [4, 2],\n      [4, 1]\n    ],\n    \"recharge_cells\": [\n      [0, 5],\n      [8, 0]\n    ]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": true,\n    \"include_target_state\": true\n  },\n  \"resource\": {\n    \"cost_per_move\": 1,\n    \"exhausted_penalty\": -20.0,\n    \"initial_level\": 8,\n    \"recharge_cells\": 2,\n    \"type\": \"battery\"\n  },\n  \"reward\": {\n    \"goal_reached\": 40.0,\n    \"hazard_penalty\": -5.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.05,\n    \"successful_delivery\": 0.0,\n    \"target_collected\": 0.0\n  },\n  \"seed\": 0,\n  \"termination\": {\n    \"max_steps\": 200,\n    \"success_condition\": \"goal_reached\"\n  },\n  \"version\": \"1.0\"\n}",
+      "input_tokens": 454,
+      "output_tokens": 523,
+      "total_tokens": 977,
+      "latency_seconds": 2.3495
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "14e322b8be1807893501e7c3af51d4c871b09db60b19bda1f6dfa26f8eeb34a9",
+      "error_codes_supplied": [
+        "FORBIDDEN_FIELD",
+        "INVALID_VALUE"
+      ],
+      "failure_ids_supplied": [
+        "schema:FORBIDDEN_FIELD:objects.recharge_cells",
+        "schema:INVALID_VALUE:objects.obstacles"
+      ],
+      "fixed_failure_ids": [
+        "schema:INVALID_VALUE:objects.obstacles"
+      ],
+      "introduced_failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.obstacles.positions",
+        "schema:MISSING_FIELD:objects.obstacles.count"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD",
+          "MISSING_FIELD"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:objects.obstacles.positions",
+          "schema:FORBIDDEN_FIELD:objects.recharge_cells",
+          "schema:MISSING_FIELD:objects.obstacles.count"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "objects.obstacles.count",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.obstacles.positions",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.recharge_cells",
+            "message": "Extra inputs are not permitted"
+          }
+        ]
+      },
+      "response": "{\n  \"action_space\": {\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"wait\"\n    ],\n    \"type\": \"discrete\"\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      0\n    ]\n  },\n  \"environment_type\": \"resource_task\",\n  \"grid\": {\n    \"height\": 9,\n    \"width\": 9\n  },\n  \"objects\": {\n    \"goal\": {\n      \"position\": [\n        8,\n        8\n      ],\n      \"type\": \"single_target\"\n    },\n    \"obstacles\": {\n      \"positions\": [\n        [0, 4],\n        [1, 4],\n        [2, 4],\n        [4, 4],\n        [4, 3],\n        [4, 2],\n        [4, 1]\n      ]\n    },\n    \"recharge_cells\": [\n      [0, 5],\n      [8, 0]\n    ]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": true,\n    \"include_target_state\": true\n  },\n  \"resource\": {\n    \"cost_per_move\": 1,\n    \"exhausted_penalty\": -20.0,\n    \"initial_level\": 8,\n    \"recharge_cells\": 2,\n    \"type\": \"battery\"\n  },\n  \"reward\": {\n    \"goal_reached\": 40.0,\n    \"hazard_penalty\": -5.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.05,\n    \"successful_delivery\": 0.0,\n    \"target_collected\": 0.0\n  },\n  \"seed\": 0,\n  \"termination\": {\n    \"max_steps\": 200,\n    \"success_condition\": \"goal_reached\"\n  },\n  \"version\": \"1.0\"\n}",
+      "input_tokens": 447,
+      "output_tokens": 532,
+      "total_tokens": 979,
+      "latency_seconds": 2.1044
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "environment_type": "resource_task",
+    "grid": {
+      "height": 9,
+      "width": 9
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          8,
+          8
+        ],
+        "type": "single_target"
+      },
+      "obstacles": {
+        "positions": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      "recharge_cells": [
+        [
+          0,
+          5
+        ],
+        [
+          8,
+          0
+        ]
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_goal_position": true,
+      "include_resource_level": true,
+      "include_target_state": true
+    },
+    "resource": {
+      "cost_per_move": 1,
+      "exhausted_penalty": -20.0,
+      "initial_level": 8,
+      "recharge_cells": 2,
+      "type": "battery"
+    },
+    "reward": {
+      "goal_reached": 40.0,
+      "hazard_penalty": -5.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "successful_delivery": 0.0,
+      "target_collected": 0.0
+    },
+    "seed": 0,
+    "termination": {
+      "max_steps": 200,
+      "success_condition": "goal_reached"
+    },
+    "version": "1.0"
+  }
+}

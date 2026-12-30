@@ -1,0 +1,111 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-A-002",
+  "family": "grid_navigation",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 8000,
+    "baseline_return": -3.6599999999999993,
+    "trained_return": -10.000000000000005,
+    "baseline_success_rate": 0.5,
+    "trained_success_rate": 0.0,
+    "baseline_episode_length": 173.2,
+    "trained_episode_length": 200.0,
+    "return_improvement": -6.340000000000006,
+    "success_improvement": -0.5,
+    "learning_curve": [
+      {
+        "timestep": 1600.0,
+        "mean_return": -10.000000000000007,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 3200.0,
+        "mean_return": -10.000000000000007,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 4800.0,
+        "mean_return": -10.000000000000007,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 6400.0,
+        "mean_return": -10.000000000000007,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 8000.0,
+        "mean_return": -10.000000000000007,
+        "success_rate": 0.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "return improvement -6.340 < 1.0; success improvement -0.500 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 17.38
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.size = 8\n        self.action_space = spaces.Discrete(4)\n        self.observation_space = spaces.Box(0.0, 7.0, shape=(2,), dtype=np.float64)\n        self.start = (0, 0)\n        self.goal = (7, 7)\n        self.obstacles = {(1, 2), (2, 2), (3, 2), (5, 5), (5, 6), (6, 5)}\n        self.max_steps = 200\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        return np.array(self._pos, dtype=np.float64), {}\n\n    def step(self, action):\n        dx, dy = self._moves[int(action)]\n        x, y = self._pos\n        nx, ny = x + dx, y + dy\n        \n        reward = -0.05\n        terminated = False\n        \n        if 0 <= nx < self.size and 0 <= ny < self.size and (nx, ny) not in self.obstacles:\n            self._pos = (nx, ny)\n        \n        if self._pos == self.goal:\n            reward += 10.0\n            terminated = True\n            \n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n        \n        return np.array(self._pos, dtype=np.float64), float(reward), terminated, truncated, {}\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      2
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

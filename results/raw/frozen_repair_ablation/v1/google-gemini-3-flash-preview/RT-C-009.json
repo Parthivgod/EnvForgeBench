@@ -1,0 +1,304 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "137adf509d4b2e52ceeb96a791e6fc917f65b0da50143946ee27e459f81feb23",
+  "source_record_sha256": "26c08c8c77812f24cdd1704fd0beb564a2dc55b193a1e0c4bc551b495529837e",
+  "task_id": "RT-C-009",
+  "family": "resource_task",
+  "difficulty_tier": "C",
+  "model": "google/gemini-3-flash-preview",
+  "failure_class_before_repair": "reachability",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "errors": [
+        {
+          "code": "INFEASIBLE_RESOURCE_BUDGET",
+          "message": "no path to the goal stays within the configured resource budget (including recharge cells)",
+          "path": "resource",
+          "stage": "reachability"
+        }
+      ],
+      "failure_class": "reachability",
+      "failure_ids": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "generation",
+      "error_codes": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "errors": [
+        {
+          "stage": "generation",
+          "code": "NO_JSON_OBJECT",
+          "path": "$",
+          "message": "repair response contained no JSON object"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "generation",
+      "error_codes": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "errors": [
+        {
+          "stage": "generation",
+          "code": "NO_JSON_OBJECT",
+          "path": "$",
+          "message": "repair response contained no JSON object"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "6be33399a173d37375ba7bb47b03f9c82e76f8077c16fa80762e733be6601c08",
+      "error_codes_supplied": [
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "failure_ids_supplied": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "fixed_failure_ids": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "introduced_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "generation",
+        "error_codes": [
+          "NO_JSON_OBJECT"
+        ],
+        "failure_ids": [
+          "generation:NO_JSON_OBJECT:$"
+        ],
+        "errors": [
+          {
+            "stage": "generation",
+            "code": "NO_JSON_OBJECT",
+            "path": "$",
+            "message": "repair response contained no JSON object"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"version\": \"1.0\",\n  \"environment_type\": \"resource_task\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 7,\n    \"height\": 7\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 8,\n      \"hazard\": false\n    },\n    \"goal\": {\n      \"type\": \"single_target\",\n      \"position\": [6, 6]\n    }\n  },\n  \"action_space\": {\n    \"type",
+      "input_tokens": 575,
+      "output_tokens": 4092,
+      "total_tokens": 4667,
+      "latency_seconds": 25.8183
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "8a9bfb1fb964e4e1ac82c5fba9de21dd15691abe5a903ea7d304ea96ded8cd2d",
+      "error_codes_supplied": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids_supplied": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "fixed_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "introduced_failure_ids": [
+        "schema:FORBIDDEN_FIELD:agent.resource_initial",
+        "schema:FORBIDDEN_FIELD:agent.resource_max",
+        "schema:FORBIDDEN_FIELD:objects.recharge_cells",
+        "schema:FORBIDDEN_FIELD:resource_cost",
+        "schema:INVALID_VALUE:action_space.type",
+        "schema:MISSING_FIELD:action_space.actions",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD",
+          "INVALID_VALUE",
+          "MISSING_FIELD"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:agent.resource_initial",
+          "schema:FORBIDDEN_FIELD:agent.resource_max",
+          "schema:FORBIDDEN_FIELD:objects.recharge_cells",
+          "schema:FORBIDDEN_FIELD:resource_cost",
+          "schema:INVALID_VALUE:action_space.type",
+          "schema:MISSING_FIELD:action_space.actions",
+          "schema:MISSING_FIELD:observation",
+          "schema:MISSING_FIELD:termination"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "agent.resource_initial",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "agent.resource_max",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.recharge_cells",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "INVALID_VALUE",
+            "path": "action_space.type",
+            "message": "Input should be 'discrete'"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "action_space.actions",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "observation",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "termination",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "resource_cost",
+            "message": "Extra inputs are not permitted"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"version\": \"1.0\",\n  \"environment_type\": \"resource_task\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 7,\n    \"height\": 7\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0],\n    \"resource_initial\": 6,\n    \"resource_max\": 6\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 8,\n      \"hazard\": false\n    },\n    \"recharge_cells\": [\n      {\n        \"position\": [3, 3]\n      }\n    ],\n    \"goal\": {\n      \"type\": \"single_target\",\n      \"position\": [6, 6]\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete_4\"\n  },\n  \"resource_cost\": 1\n}\n```",
+      "input_tokens": 299,
+      "output_tokens": 2244,
+      "total_tokens": 2543,
+      "latency_seconds": 13.8582
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "7690bae8dc31fec90752619e3e6c9f7229dec24e832191915f9ecd594b0d75c2",
+      "error_codes_supplied": [
+        "FORBIDDEN_FIELD",
+        "INVALID_VALUE",
+        "MISSING_FIELD"
+      ],
+      "failure_ids_supplied": [
+        "schema:FORBIDDEN_FIELD:agent.resource_initial",
+        "schema:FORBIDDEN_FIELD:agent.resource_max",
+        "schema:FORBIDDEN_FIELD:objects.recharge_cells",
+        "schema:FORBIDDEN_FIELD:resource_cost",
+        "schema:INVALID_VALUE:action_space.type",
+        "schema:MISSING_FIELD:action_space.actions",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "fixed_failure_ids": [
+        "schema:FORBIDDEN_FIELD:agent.resource_initial",
+        "schema:FORBIDDEN_FIELD:agent.resource_max",
+        "schema:FORBIDDEN_FIELD:objects.recharge_cells",
+        "schema:FORBIDDEN_FIELD:resource_cost",
+        "schema:INVALID_VALUE:action_space.type",
+        "schema:MISSING_FIELD:action_space.actions",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "introduced_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "generation",
+        "error_codes": [
+          "NO_JSON_OBJECT"
+        ],
+        "failure_ids": [
+          "generation:NO_JSON_OBJECT:$"
+        ],
+        "errors": [
+          {
+            "stage": "generation",
+            "code": "NO_JSON_OBJECT",
+            "path": "$",
+            "message": "repair response contained no JSON object"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\"\n    ]\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      0\n    ]\n  },\n  \"environment_type\": \"resource_task\",\n  \"grid\": {\n    \"height\": 7,\n    \"width\": 7\n  },\n  \"objects\": {\n    \"goal\": {\n      \"position\": [\n        6,\n        6\n      ],\n      \"type\": \"single_target\"\n",
+      "input_tokens": 379,
+      "output_tokens": 4092,
+      "total_tokens": 4471,
+      "latency_seconds": 27.5979
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "resource_task",
+    "seed": 0,
+    "grid": {
+      "width": 7,
+      "height": 7
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ],
+      "resource_initial": 6,
+      "resource_max": 6
+    },
+    "objects": {
+      "obstacles": {
+        "count": 8,
+        "hazard": false
+      },
+      "recharge_cells": [
+        {
+          "position": [
+            3,
+            3
+          ]
+        }
+      ],
+      "goal": {
+        "type": "single_target",
+        "position": [
+          6,
+          6
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete_4"
+    },
+    "resource_cost": 1
+  }
+}

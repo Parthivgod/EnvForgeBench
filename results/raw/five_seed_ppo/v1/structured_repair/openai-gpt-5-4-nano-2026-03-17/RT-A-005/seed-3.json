@@ -1,0 +1,63 @@
+{
+  "experiment_version": "1.0",
+  "source_record": "results\\kaggle\\envforge-bench-arm-c\\3\\gpt-5.4-nano-2026-03-17\\466294.download\\results\\raw\\structured_repair_openai-gpt-5-4-nano-2026-03-17_RT-A-005_0.json",
+  "source_record_sha256": "55f595216a2038334e7e94360ac0a6647d306868362ff0568ebf416dc07dfbec",
+  "environment_sha256": "e7514fd248284d8bfc80dffb1c6ae6cc6c7c0e3ee17ecef9472609b0cf86f2a6",
+  "task_id": "RT-A-005",
+  "family": "resource_task",
+  "difficulty_tier": "A",
+  "method": "structured_repair",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "rl_seed": 3,
+  "timesteps": 8000,
+  "ppo_device": "cpu",
+  "reused_original_seed_zero": false,
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "metrics": {
+    "algorithm": "PPO",
+    "timesteps": 8000,
+    "baseline_return": -11.085,
+    "trained_return": 9.599999999999998,
+    "baseline_success_rate": 1.0,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 13.7,
+    "trained_episode_length": 8.0,
+    "return_improvement": 20.685,
+    "success_improvement": 0.0,
+    "learning_curve": [
+      {
+        "timestep": 1600.0,
+        "mean_return": -35.00000000000001,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 3200.0,
+        "mean_return": 9.6,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 4800.0,
+        "mean_return": 9.6,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 6400.0,
+        "mean_return": 9.6,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 8000.0,
+        "mean_return": 9.6,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "success improvement 0.000 < 0.2",
+    "exploit_suspected": false
+  }
+}

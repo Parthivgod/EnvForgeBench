@@ -1,0 +1,67 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-A-003",
+  "family": "collection_delivery",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 7.13
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.w = 6\n        self.h = 6\n\n        # Actions: 0=up, 1=right, 2=down, 3=left, 4=interact\n        self.action_space = spaces.Discrete(5)\n\n        # Observation:\n        # (agent_x, agent_y, has0, has1, has2, delivered0, delivered1, delivered2, at_delivery)\n        self.packages = [(1, 1), (4, 2), (2, 4)]\n        self.delivery_zone = {(5, 5)}  # single delivery cell\n\n        self.start = (0, 0)\n\n        self.observation_space = spaces.Box(\n            low=np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float64),\n            high=np.array([5.0, 5.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], dtype=np.float64),\n            shape=(9,),\n            dtype=np.float64,\n        )\n\n        self.max_steps = 150\n\n        # Rewards\n        self.step_cost = -0.1\n        self.pick_reward = 5.0\n        self.delivery_reward = 25.0\n\n        self._moves = ((0, -1), (1, 0), (0, 1), (-1, 0))\n\n        self._pos = None\n        self._steps = 0\n        self._has = None          # whether carrying package i\n        self._delivered = None   # whether package i delivered\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        self._has = np.zeros(3, dtype=bool)\n        self._delivered = np.zeros(3, dtype=bool)\n        return self._obs(), {}\n\n    def step(self, action):\n        action = int(action)\n        reward = float(self.step_cost)\n        terminated = False\n\n        if action in (0, 1, 2, 3):\n            dx, dy = self._moves[action]\n            x, y = self._pos\n            nx, ny = x + dx, y + dy\n            if 0 <= nx < self.w and 0 <= ny < self.h:\n                self._pos = (nx, ny)\n\n        elif action == 4:\n            # Interact logic:\n            # - If at a package cell and not yet delivered, pick it up (if not already carrying).\n            # - If at delivery zone, deliver any carried packages.\n            if self._pos in self.delivery_zone:\n                for i in range(3):\n                    if self._has[i] and (not self._delivered[i]):\n                        self._has[i] = False\n                        self._delivered[i] = True\n                        reward += float(self.delivery_reward)\n                # Episode ends when all delivered\n                if self._delivered.all():\n                    terminated = True\n            else:\n                for i, p in enumerate(self.packages):\n                    if self._pos == p and (not self._delivered[i]) and (not self._has[i]):\n                        self._has[i] = True\n                        reward += float(self.pick_reward)\n\n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        ax, ay = self._pos\n        has = self._has.astype(np.float64)\n        delivered = self._delivered.astype(np.float64)\n        at_delivery = 1.0 if self._pos in self.delivery_zone else 0.0\n        return np.array([ax, ay, has[0], has[1], has[2],\n                         delivered[0], delivered[1], delivered[2], at_delivery], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 5,
+    "obs_shape": [
+      9
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

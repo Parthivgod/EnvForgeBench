@@ -1,0 +1,222 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "2fee19631c7b942c6a6f7894a0b1a4cad819c9c01c6ad999dbb93d7528095205",
+  "source_record_sha256": "bdf536c1f14aa3b5b259608374e191031d1a05dc9a8e2dc828d07c6f8edc949b",
+  "task_id": "CD-C-004",
+  "family": "collection_delivery",
+  "difficulty_tier": "C",
+  "model": "google/gemini-3-flash-preview",
+  "failure_class_before_repair": "schema",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "INVALID_VALUE"
+      ],
+      "errors": [
+        {
+          "code": "INVALID_VALUE",
+          "message": "Input should be a valid dictionary or instance of ObstaclesConfig",
+          "path": "objects.obstacles",
+          "stage": "schema"
+        }
+      ],
+      "failure_class": "schema",
+      "failure_ids": [
+        "schema:INVALID_VALUE:objects.obstacles"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "FORBIDDEN_FIELD"
+      ],
+      "failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.hazards"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "FORBIDDEN_FIELD",
+          "path": "objects.hazards",
+          "message": "Extra inputs are not permitted"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "failure_ids": [
+        "schema:UNSUPPORTED_VERSION:version"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "UNSUPPORTED_VERSION",
+          "path": "version",
+          "message": "unsupported DSL version None; expected '1.0'"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "c4c43c3979a20193ee3bc87099648fd0aeb6535263f70041a59142d76e616dbb",
+      "error_codes_supplied": [
+        "INVALID_VALUE"
+      ],
+      "failure_ids_supplied": [
+        "schema:INVALID_VALUE:objects.obstacles"
+      ],
+      "fixed_failure_ids": [
+        "schema:INVALID_VALUE:objects.obstacles"
+      ],
+      "introduced_failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.hazards"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:objects.hazards"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.hazards",
+            "message": "Extra inputs are not permitted"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"version\": \"1.0\",\n  \"environment_type\": \"collection_delivery\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 9,\n    \"height\": 9\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 8\n    },\n    \"hazards\": {\n      \"count\": 6\n    },\n    \"targets\": {\n      \"count\": 3,\n      \"role\": \"package\",\n      \"ordered\": false\n    },\n    \"goal\": {\n      \"type\": \"delivery_zone\",\n      \"position\": [8, 8]\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"interact\"\n    ]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_target_state\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false\n  },\n  \"reward\": {\n    \"goal_reached\": 0.0,\n    \"target_collected\": 5.0,\n    \"successful_delivery\": 20.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.1,\n    \"hazard_penalty\": -10.0\n  },\n  \"resource\": null,\n  \"termination\": {\n    \"success_condition\": \"all_targets_delivered\",\n    \"max_steps\": 150\n  }\n}\n```",
+      "input_tokens": 579,
+      "output_tokens": 4003,
+      "total_tokens": 4582,
+      "latency_seconds": 28.9633
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "170398276cee46531ad4bf2b8c0ac0b471f80c68d98d29be23154bc2d4fa46b0",
+      "error_codes_supplied": [
+        "FORBIDDEN_FIELD"
+      ],
+      "failure_ids_supplied": [
+        "schema:FORBIDDEN_FIELD:objects.hazards"
+      ],
+      "fixed_failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.hazards"
+      ],
+      "introduced_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "generation",
+        "error_codes": [
+          "NO_JSON_OBJECT"
+        ],
+        "failure_ids": [
+          "generation:NO_JSON_OBJECT:$"
+        ],
+        "errors": [
+          {
+            "stage": "generation",
+            "code": "NO_JSON_OBJECT",
+            "path": "$",
+            "message": "repair response contained no JSON object"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"action_space\": {\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"interact\"\n    ],\n    \"type\": \"discrete\"\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      0\n    ]\n  },\n  \"environment_type\": \"collection_delivery\",\n  \"grid\": {\n    \"height\": 9,\n    \"width\": 9\n  },\n  \"hazards\": {\n    \"count\": 6\n  },\n  \"objects\": {\n    \"goal\": {\n      ",
+      "input_tokens": 362,
+      "output_tokens": 4092,
+      "total_tokens": 4454,
+      "latency_seconds": 28.2137
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "bb1290f845ed49f21d065c965b063ce478b2bd2f4fc9f434f227f7f5a5e26099",
+      "error_codes_supplied": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids_supplied": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "fixed_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "introduced_failure_ids": [
+        "schema:UNSUPPORTED_VERSION:version"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "UNSUPPORTED_VERSION"
+        ],
+        "failure_ids": [
+          "schema:UNSUPPORTED_VERSION:version"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "UNSUPPORTED_VERSION",
+            "path": "version",
+            "message": "unsupported DSL version None; expected '1.0'"
+          }
+        ]
+      },
+      "response": "{\n  \"action_space\": {\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"interact\"\n    ],\n    \"type\": \"discrete\"\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      0\n    ]\n  },\n  \"environment_type\": \"collection_delivery\",\n  \"grid\": {\n    \"height\": 9,\n    \"width\": 9\n  },\n  \"hazards\": {\n    \"count\": 6\n  },\n  \"objects\": {\n    \"package\": {\n      \"count\": 3\n    },\n    \"shelf\": {\n      \"count\": 8\n    }\n  }\n}",
+      "input_tokens": 289,
+      "output_tokens": 3575,
+      "total_tokens": 3864,
+      "latency_seconds": 18.9893
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "interact"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "environment_type": "collection_delivery",
+    "grid": {
+      "height": 9,
+      "width": 9
+    },
+    "hazards": {
+      "count": 6
+    },
+    "objects": {
+      "package": {
+        "count": 3
+      },
+      "shelf": {
+        "count": 8
+      }
+    }
+  }
+}

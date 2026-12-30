@@ -14,9 +14,7 @@ import time
 from typing import Any
 
 from envforge.compiler.compiler import compile_environment
-from envforge.dsl.schema import load_spec
 from envforge.generation.backends import (
-    EchoBackend,
     GeneratorBackend,
     OpenAICompatibleBackend,
 )
@@ -29,9 +27,7 @@ from envforge.rl_eval.thresholds import default_thresholds
 from envforge.taxonomy import label_failures
 from envforge.validators.constraints import check_constraints
 from envforge.validators.execution import validate_execution
-from envforge.validators.reachability import validate_reachability
 from envforge.validators.reward import validate_reward
-from envforge.validators.termination import validate_termination
 
 ARMS = ("direct_code", "structured", "structured_repair")
 

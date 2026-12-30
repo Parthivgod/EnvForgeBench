@@ -1,0 +1,39 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-C-004",
+  "family": "grid_navigation",
+  "difficulty_tier": "C",
+  "method": "structured_repair",
+  "model": "google/gemini-3-flash-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": false
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F1_SCHEMA_SYNTAX"
+  ],
+  "validator_reports": {},
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": null,
+  "error": "no JSON object in response",
+  "timing": {
+    "seconds": 28.87
+  },
+  "generated_raw": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"grid_navigation\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 8,\n    \"height\": 8\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": [\n      {\n        \"count\": 6,\n        \"hazard\": false\n      },\n      {\n        \"count\": 3,\n        \"hazard\": true\n      }\n    ],\n    \"goal\": {\n      \"type\": \"single_target\",\n      \"position\": [",
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

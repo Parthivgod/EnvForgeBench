@@ -1,0 +1,241 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "4dee7f63afbfe4c93aebdb31a4c7a3c9a906038f84f69c01055492ca5212a287",
+  "source_record_sha256": "1b942d3732e4444948314f736e35f95d737c594bac2c99cf000dcabb30b859b5",
+  "task_id": "CD-C-010",
+  "family": "collection_delivery",
+  "difficulty_tier": "C",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "failure_class_before_repair": "schema",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "errors": [
+        {
+          "code": "FAMILY_INCONSISTENT",
+          "message": "Value error, resource_task does not support the 'interact' action",
+          "path": "$",
+          "stage": "schema"
+        }
+      ],
+      "failure_class": "schema",
+      "failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "FAMILY_INCONSISTENT",
+          "path": "$",
+          "message": "Value error, resource_task requires a single_target goal"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "FAMILY_INCONSISTENT",
+          "path": "$",
+          "message": "Value error, resource_task requires a single_target goal"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "5f3d42d2cc874586a8eef5c7f3feca09704a54676357f9b3e601cc34d9c754dd",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FAMILY_INCONSISTENT"
+        ],
+        "failure_ids": [
+          "schema:FAMILY_INCONSISTENT:$"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, resource_task requires a single_target goal"
+          }
+        ]
+      },
+      "response": "{\"version\": \"1.0\", \"environment_type\": \"resource_task\", \"seed\": 0, \"grid\": {\"width\": 8, \"height\": 8}, \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]}, \"objects\": {\"targets\": {\"count\": 3, \"role\": \"package\", \"ordered\": false}, \"goal\": {\"type\": \"delivery_zone\", \"position\": [7, 7]}}, \"action_space\": {\"type\": \"discrete\", \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\"]}, \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true, \"include_target_state\": true, \"include_goal_position\": true, \"include_resource_level\": true}, \"reward\": {\"goal_reached\": 0.0, \"target_collected\": 5.0, \"successful_delivery\": 30.0, \"invalid_move\": -1.0, \"step_cost\": -0.05, \"hazard_penalty\": -5.0}, \"resource\": {\"type\": \"battery\", \"initial_level\": 30, \"cost_per_move\": 1, \"recharge_cells\": 1, \"exhausted_penalty\": -20.0}, \"termination\": {\"success_condition\": \"all_targets_delivered\", \"max_steps\": 100}}",
+      "input_tokens": 469,
+      "output_tokens": 318,
+      "total_tokens": 787,
+      "latency_seconds": 3.635
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "6e811a0d00c8a80e1db0e94e081499ee76eaa0b1ae8e8d7c4f198078d70da286",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FAMILY_INCONSISTENT"
+        ],
+        "failure_ids": [
+          "schema:FAMILY_INCONSISTENT:$"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, resource_task requires a single_target goal"
+          }
+        ]
+      },
+      "response": "{\"action_space\":{\"actions\":[\"up\",\"down\",\"left\",\"right\",\"wait\"],\"type\":\"discrete\"},\"agent\":{\"start_mode\":\"fixed\",\"start_position\":[0,0]},\"environment_type\":\"resource_task\",\"grid\":{\"height\":8,\"width\":8},\"objects\":{\"goal\":{\"position\":[7,7],\"type\":\"delivery_zone\"},\"targets\":{\"count\":1,\"ordered\":false,\"role\":\"package\"}},\"observation\":{\"encoding\":\"vector\",\"include_agent_position\":true,\"include_goal_position\":true,\"include_resource_level\":true,\"include_target_state\":true},\"resource\":{\"cost_per_move\":1,\"exhausted_penalty\":-20.0,\"initial_level\":30,\"recharge_cells\":1,\"type\":\"battery\"},\"reward\":{\"goal_reached\":0.0,\"hazard_penalty\":-5.0,\"invalid_move\":-1.0,\"step_cost\":-0.05,\"successful_delivery\":30.0,\"target_collected\":5.0},\"seed\":0,\"termination\":{\"max_steps\":100,\"success_condition\":\"all_targets_delivered\"},\"version\":\"1.0\"}",
+      "input_tokens": 398,
+      "output_tokens": 254,
+      "total_tokens": 652,
+      "latency_seconds": 3.5758
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "2f28446541f25eab4260507d8133c6a39cee6bf7adfa5a9d77067f0f9a3d781b",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FAMILY_INCONSISTENT"
+        ],
+        "failure_ids": [
+          "schema:FAMILY_INCONSISTENT:$"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, resource_task requires a single_target goal"
+          }
+        ]
+      },
+      "response": "{\"action_space\":{\"actions\":[\"up\",\"down\",\"left\",\"right\",\"wait\"],\"type\":\"discrete\"},\"agent\":{\"start_mode\":\"fixed\",\"start_position\":[0,0]},\"environment_type\":\"resource_task\",\"grid\":{\"height\":8,\"width\":8},\"objects\":{\"goal\":{\"position\":[7,7],\"type\":\"delivery_zone\"},\"targets\":{\"count\":3,\"ordered\":false,\"role\":\"package\"}},\"observation\":{\"encoding\":\"vector\",\"include_agent_position\":true,\"include_goal_position\":true,\"include_resource_level\":true,\"include_target_state\":true},\"resource\":{\"cost_per_move\":1,\"exhausted_penalty\":-20.0,\"initial_level\":30,\"recharge_cells\":1,\"type\":\"battery\"},\"reward\":{\"goal_reached\":0.0,\"hazard_penalty\":-5.0,\"invalid_move\":-1.0,\"step_cost\":-0.05,\"successful_delivery\":30.0,\"target_collected\":5.0},\"seed\":0,\"termination\":{\"max_steps\":100,\"success_condition\":\"all_targets_delivered\"},\"version\":\"1.0\"}",
+      "input_tokens": 398,
+      "output_tokens": 254,
+      "total_tokens": 652,
+      "latency_seconds": 1.4658
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "environment_type": "resource_task",
+    "grid": {
+      "height": 8,
+      "width": 8
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          7,
+          7
+        ],
+        "type": "delivery_zone"
+      },
+      "targets": {
+        "count": 3,
+        "ordered": false,
+        "role": "package"
+      }
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_goal_position": true,
+      "include_resource_level": true,
+      "include_target_state": true
+    },
+    "resource": {
+      "cost_per_move": 1,
+      "exhausted_penalty": -20.0,
+      "initial_level": 30,
+      "recharge_cells": 1,
+      "type": "battery"
+    },
+    "reward": {
+      "goal_reached": 0.0,
+      "hazard_penalty": -5.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "successful_delivery": 30.0,
+      "target_collected": 5.0
+    },
+    "seed": 0,
+    "termination": {
+      "max_steps": 100,
+      "success_condition": "all_targets_delivered"
+    },
+    "version": "1.0"
+  }
+}

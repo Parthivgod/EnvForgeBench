@@ -1,0 +1,67 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-A-010",
+  "family": "collection_delivery",
+  "difficulty_tier": "A",
+  "method": "direct_code",
+  "model": "google/gemini-3-flash-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 20.35
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = 10\n        self.height = 10\n        # Actions: 0: Up, 1: Down, 2: Left, 3: Right, 4: Interact (Pickup/Deliver)\n        self.action_space = spaces.Discrete(5)\n        # Observation: [agent_x, agent_y, p1_x, p1_y, p1_s, p2_x, p2_y, p2_s, p3_x, p3_y, p3_s]\n        # Status (s): 0 = floor, 1 = carried, 2 = delivered\n        self.observation_space = spaces.Box(0.0, 10.0, shape=(11,), dtype=np.float64)\n\n        self.start_pos = (0, 0)\n        self.goal = (9, 9)\n        self.package_locs = [(0, 9), (9, 0), (5, 0)]\n        self.obstacles = {(2, 2), (2, 3), (5, 5), (5, 6), (8, 1), (1, 8), (4, 4), (7, 7)}\n        \n        self.max_steps = 300\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._agent_pos = list(self.start_pos)\n        self._package_statuses = [0, 0, 0]  # 0: Floor, 1: Carried, 2: Delivered\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        reward = -0.05\n        terminated = False\n        action = int(action)\n\n        if action < 4:\n            # Movement\n            dx, dy = self._moves[action]\n            nx, ny = self._agent_pos[0] + dx, self._agent_pos[1] + dy\n            if 0 <= nx < self.width and 0 <= ny < self.height and (nx, ny) not in self.obstacles:\n                self._agent_pos = [nx, ny]\n        elif action == 4:\n            # Interact\n            # Pickup logic\n            for i in range(len(self.package_locs)):\n                if self._agent_pos == list(self.package_locs[i]) and self._package_statuses[i] == 0:\n                    self._package_statuses[i] = 1\n                    reward += 5.0\n            \n            # Delivery logic\n            if self._agent_pos == list(self.goal):\n                delivered_new = False\n                for i in range(len(self._package_statuses)):\n                    if self._package_statuses[i] == 1:\n                        self._package_statuses[i] = 2\n                        delivered_new = True\n                \n                # Check if this interaction finished all deliveries\n                if all(s == 2 for s in self._package_statuses) and delivered_new:\n                    reward += 25.0\n                    terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n        \n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        obs = [float(self._agent_pos[0]), float(self._agent_pos[1])]\n        for i in range(len(self.package_locs)):\n            obs.extend([\n                float(self.package_locs[i][0]),\n                float(self.package_locs[i][1]),\n                float(self._package_statuses[i])\n            ])\n        return np.array(obs, dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": false,
+    "action_n": 5,
+    "obs_shape": [
+      11
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

@@ -16,7 +16,6 @@ from gymnasium import spaces
 from envforge.dsl.versions.v1 import (
     ActionName,
     EnvironmentSpec,
-    GoalType,
     StartMode,
     SuccessCondition,
 )

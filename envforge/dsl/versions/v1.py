@@ -102,9 +102,7 @@ class TargetsConfig(BaseModel):
 
     count: int = Field(ge=1, le=MAX_OBJECT_COUNT)
     role: Literal["package", "waypoint"] = "waypoint"
-    ordered: bool = Field(
-        default=False, description="If true, targets must be visited in order."
-    )
+    ordered: bool = Field(default=False, description="If true, targets must be visited in order.")
 
 
 class GoalConfig(BaseModel):
@@ -181,8 +179,14 @@ class RewardConfig(BaseModel):
 
     @model_validator(mode="after")
     def _finite_rewards(self) -> "RewardConfig":
-        for name in ("goal_reached", "target_collected", "successful_delivery",
-                     "invalid_move", "step_cost", "hazard_penalty"):
+        for name in (
+            "goal_reached",
+            "target_collected",
+            "successful_delivery",
+            "invalid_move",
+            "step_cost",
+            "hazard_penalty",
+        ):
             value = getattr(self, name)
             if value != value or value in (float("inf"), float("-inf")):
                 raise ValueError(f"reward field '{name}' must be finite")
@@ -218,13 +222,15 @@ class EnvironmentSpec(BaseModel):
     @model_validator(mode="after")
     def _family_consistency(self) -> "EnvironmentSpec":
         t = self.environment_type
+        if (
+            t in {EnvironmentType.GRID_NAVIGATION, EnvironmentType.RESOURCE_TASK}
+            and ActionName.INTERACT in self.action_space.actions
+        ):
+            raise ValueError(f"{t.value} does not support the 'interact' action")
         if t == EnvironmentType.COLLECTION_DELIVERY:
             if self.objects.targets is None:
                 raise ValueError("collection_delivery requires objects.targets")
-            if (
-                self.objects.goal is None
-                or self.objects.goal.type != GoalType.DELIVERY_ZONE
-            ):
+            if self.objects.goal is None or self.objects.goal.type != GoalType.DELIVERY_ZONE:
                 raise ValueError("collection_delivery requires a delivery_zone goal")
             if ActionName.INTERACT not in self.action_space.actions:
                 raise ValueError("collection_delivery requires the 'interact' action")
@@ -261,7 +267,10 @@ class EnvironmentSpec(BaseModel):
         if self.objects.targets is not None:
             occupied += self.objects.targets.count
         if self.objects.goal is not None and self.objects.goal.type != GoalType.MULTI_TARGET:
-            if self.objects.targets is None or self.termination.success_condition != SuccessCondition.ALL_TARGETS_VISITED:
+            if (
+                self.objects.targets is None
+                or self.termination.success_condition != SuccessCondition.ALL_TARGETS_VISITED
+            ):
                 occupied += 1
         if occupied > self.grid.width * self.grid.height:
             raise ValueError("grid is too small for the requested object counts")

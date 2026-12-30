@@ -1,0 +1,63 @@
+{
+  "experiment_version": "1.0",
+  "source_record": "results\\kaggle\\envforge-bench-arm-b\\10\\gemini-3.1-flash-lite-preview\\466280\\results\\raw\\structured_google-gemini-3-1-flash-lite-preview_GN-A-008_0.json",
+  "source_record_sha256": "0b7c8b619c7f24a57f07f06b9555f965000f1d8c8eafbaa5e176da6435dc9a78",
+  "environment_sha256": "1e6583c4f513b8ee4bdccf19292715c075aefd7b5cf9200e187a5e890a0df4fd",
+  "task_id": "GN-A-008",
+  "family": "grid_navigation",
+  "difficulty_tier": "A",
+  "method": "structured",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "rl_seed": 1,
+  "timesteps": 8000,
+  "ppo_device": "cpu",
+  "reused_original_seed_zero": false,
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "metrics": {
+    "algorithm": "PPO",
+    "timesteps": 8000,
+    "baseline_return": -30.735000000000014,
+    "trained_return": 9.549999999999999,
+    "baseline_success_rate": 0.1,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 98.7,
+    "trained_episode_length": 9.0,
+    "return_improvement": 40.28500000000001,
+    "success_improvement": 0.9,
+    "learning_curve": [
+      {
+        "timestep": 1600.0,
+        "mean_return": 9.549999999999999,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 3200.0,
+        "mean_return": 9.549999999999999,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 4800.0,
+        "mean_return": 9.549999999999999,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 6400.0,
+        "mean_return": 9.549999999999999,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 8000.0,
+        "mean_return": 9.549999999999999,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": true,
+    "learnability_reason": "measurable learning under the fixed budget (smoke test)",
+    "exploit_suspected": false
+  }
+}

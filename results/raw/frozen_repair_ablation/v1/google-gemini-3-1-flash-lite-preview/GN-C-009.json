@@ -1,0 +1,139 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "aff934aa1b5e66a5b9b0b69e630550258516539ce26b0fc117755c892d96f204",
+  "source_record_sha256": "caab1e97ef60171013a86413c1de7d21cc723033520c1ffa1239bab5b9c39ddd",
+  "task_id": "GN-C-009",
+  "family": "grid_navigation",
+  "difficulty_tier": "C",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "failure_class_before_repair": "schema",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "errors": [
+        {
+          "code": "FAMILY_INCONSISTENT",
+          "message": "Value error, collection_delivery requires a delivery_zone goal",
+          "path": "$",
+          "stage": "schema"
+        }
+      ],
+      "failure_class": "schema",
+      "failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": true,
+      "failure_class": "none",
+      "error_codes": [],
+      "failure_ids": [],
+      "errors": []
+    },
+    "up_to_three_repairs": {
+      "passed": true,
+      "failure_class": "none",
+      "error_codes": [],
+      "failure_ids": [],
+      "errors": []
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "e888b7d3b43a5d91f28adf87a1ccfa1595978beb933cc419d8028cefdf87f9ab",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": true,
+        "failure_class": "none",
+        "error_codes": [],
+        "failure_ids": [],
+        "errors": []
+      },
+      "response": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"collection_delivery\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 10,\n    \"height\": 10\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      0\n    ]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 12,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 5,\n      \"role\": \"package\",\n      \"ordered\": false\n    },\n    \"goal\": {\n      \"type\": \"delivery_zone\",\n      \"position\": [\n        9,\n        9\n      ]\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"wait\",\n      \"interact\"\n    ]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_target_state\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false\n  },\n  \"reward\": {\n    \"goal_reached\": 25.0,\n    \"target_collected\": 5.0,\n    \"successful_delivery\": 0.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.1,\n    \"hazard_penalty\": -5.0\n  },\n  \"resource\": null,\n  \"termination\": {\n    \"success_condition\": \"all_targets_delivered\",\n    \"max_steps\": 250\n  }\n}",
+      "input_tokens": 440,
+      "output_tokens": 436,
+      "total_tokens": 876,
+      "latency_seconds": 1.9992
+    }
+  ],
+  "successful_repair_attempt": 1,
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "collection_delivery",
+    "seed": 0,
+    "grid": {
+      "width": 10,
+      "height": 10
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 12,
+        "hazard": false
+      },
+      "targets": {
+        "count": 5,
+        "role": "package",
+        "ordered": false
+      },
+      "goal": {
+        "type": "delivery_zone",
+        "position": [
+          9,
+          9
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait",
+        "interact"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": false
+    },
+    "reward": {
+      "goal_reached": 25.0,
+      "target_collected": 5.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.1,
+      "hazard_penalty": -5.0
+    },
+    "resource": null,
+    "termination": {
+      "success_condition": "all_targets_delivered",
+      "max_steps": 250
+    }
+  }
+}

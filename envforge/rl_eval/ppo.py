@@ -63,7 +63,13 @@ def run_ppo_smoke_test(
     )
 
     model = PPO(
-        "MlpPolicy", env, n_steps=256, batch_size=64, seed=seed, verbose=0
+        "MlpPolicy",
+        env,
+        n_steps=256,
+        batch_size=64,
+        seed=seed,
+        verbose=0,
+        device="cpu",
     )
     curve: list[dict[str, float]] = []
     chunk = max(1, timesteps // max(1, curve_checkpoints))

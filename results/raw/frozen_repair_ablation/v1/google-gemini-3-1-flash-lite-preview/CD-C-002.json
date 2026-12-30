@@ -1,0 +1,101 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "fe4536a7809f80820013369da5a90fc2190ff7e75ec9ebc3dae980106c5326d5",
+  "source_record_sha256": "277e5fc8f965cce7536fde049a8c2fc9eb46bc2744dcf3d09c725b16b6da2119",
+  "task_id": "CD-C-002",
+  "family": "collection_delivery",
+  "difficulty_tier": "C",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "failure_class_before_repair": "none",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    },
+    "one_repair": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    },
+    "up_to_three_repairs": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    }
+  },
+  "attempts": [],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait",
+        "interact"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "environment_type": "collection_delivery",
+    "grid": {
+      "height": 12,
+      "width": 12
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          11,
+          11
+        ],
+        "type": "delivery_zone"
+      },
+      "obstacles": {
+        "count": 15,
+        "hazard": false
+      },
+      "targets": {
+        "count": 5,
+        "ordered": false,
+        "role": "package"
+      }
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_goal_position": true,
+      "include_resource_level": false,
+      "include_target_state": true
+    },
+    "resource": null,
+    "reward": {
+      "goal_reached": 0.0,
+      "hazard_penalty": -5.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "successful_delivery": 40.0,
+      "target_collected": 5.0
+    },
+    "seed": 0,
+    "termination": {
+      "max_steps": 400,
+      "success_condition": "all_targets_delivered"
+    },
+    "version": "1.0"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "arm": "structured",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "timesteps": 8000,
+  "generation_max_output_tokens": 4096,
+  "budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "records": 120,
+  "solvable_rate_mean": 0.9
+}

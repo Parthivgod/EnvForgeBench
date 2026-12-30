@@ -1,0 +1,370 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "06fc039f5d337708513a125e121b585d05afb9d14749d69a76c304bd6af082fc",
+  "source_record_sha256": "6f87cfacdd4c5e4288348818e5d8bac5cb488d42d1d164bb0ace58bc8032bda8",
+  "task_id": "GN-C-004",
+  "family": "grid_navigation",
+  "difficulty_tier": "C",
+  "model": "google/gemini-3-flash-preview",
+  "failure_class_before_repair": "generation",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "NO_JSON_OBJECT"
+      ],
+      "errors": [
+        {
+          "code": "NO_JSON_OBJECT",
+          "message": "no JSON object in response",
+          "path": "$",
+          "stage": "generation"
+        }
+      ],
+      "failure_class": "generation",
+      "failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "INVALID_VALUE",
+        "MISSING_FIELD"
+      ],
+      "failure_ids": [
+        "schema:INVALID_VALUE:objects.obstacles",
+        "schema:MISSING_FIELD:action_space",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "INVALID_VALUE",
+          "path": "objects.obstacles",
+          "message": "Input should be a valid dictionary or instance of ObstaclesConfig"
+        },
+        {
+          "stage": "schema",
+          "code": "MISSING_FIELD",
+          "path": "action_space",
+          "message": "Field required"
+        },
+        {
+          "stage": "schema",
+          "code": "MISSING_FIELD",
+          "path": "observation",
+          "message": "Field required"
+        },
+        {
+          "stage": "schema",
+          "code": "MISSING_FIELD",
+          "path": "termination",
+          "message": "Field required"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "generation",
+      "error_codes": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "errors": [
+        {
+          "stage": "generation",
+          "code": "NO_JSON_OBJECT",
+          "path": "$",
+          "message": "repair response contained no JSON object"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "8d727085be2d04cdae92dde3e999f4521812f440a8b404477ec27adb2f242654",
+      "error_codes_supplied": [
+        "NO_JSON_OBJECT"
+      ],
+      "failure_ids_supplied": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "fixed_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "introduced_failure_ids": [
+        "schema:INVALID_VALUE:objects.obstacles",
+        "schema:MISSING_FIELD:action_space",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "INVALID_VALUE",
+          "MISSING_FIELD"
+        ],
+        "failure_ids": [
+          "schema:INVALID_VALUE:objects.obstacles",
+          "schema:MISSING_FIELD:action_space",
+          "schema:MISSING_FIELD:observation",
+          "schema:MISSING_FIELD:termination"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "INVALID_VALUE",
+            "path": "objects.obstacles",
+            "message": "Input should be a valid dictionary or instance of ObstaclesConfig"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "action_space",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "observation",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "termination",
+            "message": "Field required"
+          }
+        ]
+      },
+      "response": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"grid_navigation\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 8,\n    \"height\": 8\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"objects\": {\n    \"obstacles\": [\n      {\n        \"count\": 6,\n        \"hazard\": false\n      },\n      {\n        \"count\": 3,\n        \"hazard\": true\n      }\n    ],\n    \"goal\": {\n      \"type\": \"single_target\",\n      \"position\": [7, 7]\n    }\n  }\n}",
+      "input_tokens": 295,
+      "output_tokens": 1502,
+      "total_tokens": 1797,
+      "latency_seconds": 10.1195
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "249cd850acb0b544f9fbf38bb703f691ba76aaa94d8b1386f5f16c3be7146316",
+      "error_codes_supplied": [
+        "INVALID_VALUE",
+        "MISSING_FIELD"
+      ],
+      "failure_ids_supplied": [
+        "schema:INVALID_VALUE:objects.obstacles",
+        "schema:MISSING_FIELD:action_space",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "fixed_failure_ids": [
+        "schema:INVALID_VALUE:objects.obstacles",
+        "schema:MISSING_FIELD:action_space",
+        "schema:MISSING_FIELD:observation",
+        "schema:MISSING_FIELD:termination"
+      ],
+      "introduced_failure_ids": [
+        "schema:FORBIDDEN_FIELD:action_space.n",
+        "schema:FORBIDDEN_FIELD:objects.obstacles.hazards",
+        "schema:FORBIDDEN_FIELD:objects.obstacles.walls",
+        "schema:FORBIDDEN_FIELD:observation.type",
+        "schema:FORBIDDEN_FIELD:termination.on_goal",
+        "schema:FORBIDDEN_FIELD:termination.on_hazard",
+        "schema:MISSING_FIELD:action_space.actions",
+        "schema:MISSING_FIELD:objects.obstacles.count",
+        "schema:MISSING_FIELD:termination.success_condition"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD",
+          "MISSING_FIELD"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:action_space.n",
+          "schema:FORBIDDEN_FIELD:objects.obstacles.hazards",
+          "schema:FORBIDDEN_FIELD:objects.obstacles.walls",
+          "schema:FORBIDDEN_FIELD:observation.type",
+          "schema:FORBIDDEN_FIELD:termination.on_goal",
+          "schema:FORBIDDEN_FIELD:termination.on_hazard",
+          "schema:MISSING_FIELD:action_space.actions",
+          "schema:MISSING_FIELD:objects.obstacles.count",
+          "schema:MISSING_FIELD:termination.success_condition"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "objects.obstacles.count",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.obstacles.walls",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.obstacles.hazards",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "action_space.actions",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "action_space.n",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "observation.type",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "MISSING_FIELD",
+            "path": "termination.success_condition",
+            "message": "Field required"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "termination.on_goal",
+            "message": "Extra inputs are not permitted"
+          },
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "termination.on_hazard",
+            "message": "Extra inputs are not permitted"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"environment_type\": \"grid_navigation\",\n  \"grid\": {\n    \"height\": 8,\n    \"width\": 8\n  },\n  \"objects\": {\n    \"goal\": {\n      \"position\": [7, 7],\n      \"type\": \"single_target\"\n    },\n    \"obstacles\": {\n      \"walls\": {\n        \"count\": 6,\n        \"hazard\": false\n      },\n      \"hazards\": {\n        \"count\": 3,\n        \"hazard\": true\n      }\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"n\": 4\n  },\n  \"observation\": {\n    \"type\": \"grid\"\n  },\n  \"termination\": {\n    \"on_goal\": true,\n    \"on_hazard\": true,\n    \"max_steps\": 100\n  },\n  \"seed\": 0,\n  \"version\": \"1.0\"\n}\n```",
+      "input_tokens": 262,
+      "output_tokens": 3238,
+      "total_tokens": 3500,
+      "latency_seconds": 23.152
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "fd99a96400e98f8dc9dd64f7db38f318f3717ad042cc2e2daea9352ab2f788bd",
+      "error_codes_supplied": [
+        "FORBIDDEN_FIELD",
+        "MISSING_FIELD"
+      ],
+      "failure_ids_supplied": [
+        "schema:FORBIDDEN_FIELD:action_space.n",
+        "schema:FORBIDDEN_FIELD:objects.obstacles.hazards",
+        "schema:FORBIDDEN_FIELD:objects.obstacles.walls",
+        "schema:FORBIDDEN_FIELD:observation.type",
+        "schema:FORBIDDEN_FIELD:termination.on_goal",
+        "schema:FORBIDDEN_FIELD:termination.on_hazard",
+        "schema:MISSING_FIELD:action_space.actions",
+        "schema:MISSING_FIELD:objects.obstacles.count",
+        "schema:MISSING_FIELD:termination.success_condition"
+      ],
+      "fixed_failure_ids": [
+        "schema:FORBIDDEN_FIELD:action_space.n",
+        "schema:FORBIDDEN_FIELD:objects.obstacles.hazards",
+        "schema:FORBIDDEN_FIELD:objects.obstacles.walls",
+        "schema:FORBIDDEN_FIELD:observation.type",
+        "schema:FORBIDDEN_FIELD:termination.on_goal",
+        "schema:FORBIDDEN_FIELD:termination.on_hazard",
+        "schema:MISSING_FIELD:action_space.actions",
+        "schema:MISSING_FIELD:objects.obstacles.count",
+        "schema:MISSING_FIELD:termination.success_condition"
+      ],
+      "introduced_failure_ids": [
+        "generation:NO_JSON_OBJECT:$"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "generation",
+        "error_codes": [
+          "NO_JSON_OBJECT"
+        ],
+        "failure_ids": [
+          "generation:NO_JSON_OBJECT:$"
+        ],
+        "errors": [
+          {
+            "stage": "generation",
+            "code": "NO_JSON_OBJECT",
+            "path": "$",
+            "message": "repair response contained no JSON object"
+          }
+        ]
+      },
+      "response": "```json\n{\n  \"action_space\": {\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\"\n    ],\n    \"type\": \"discrete\"\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      0\n    ]\n  },\n  \"environment_type\": \"grid_navigation\",\n  \"grid\": {\n    \"height\": 8,\n    \"width\": 8\n  },\n  \"objects\": {\n    \"goal\": {\n      \"position\": [\n        7,\n        7\n      ],\n      \"type\": \"single_target\"\n",
+      "input_tokens": 420,
+      "output_tokens": 4092,
+      "total_tokens": 4512,
+      "latency_seconds": 26.3318
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "environment_type": "grid_navigation",
+    "grid": {
+      "height": 8,
+      "width": 8
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          7,
+          7
+        ],
+        "type": "single_target"
+      },
+      "obstacles": {
+        "walls": {
+          "count": 6,
+          "hazard": false
+        },
+        "hazards": {
+          "count": 3,
+          "hazard": true
+        }
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "n": 4
+    },
+    "observation": {
+      "type": "grid"
+    },
+    "termination": {
+      "on_goal": true,
+      "on_hazard": true,
+      "max_steps": 100
+    },
+    "seed": 0,
+    "version": "1.0"
+  }
+}

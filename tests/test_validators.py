@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from envforge.compiler.compiler import compile_environment
 from envforge.dsl.schema import load_spec
 from envforge.validators.execution import validate_execution
@@ -77,8 +75,6 @@ class TestExecutionValidator:
             obs, info = original_reset(*args, **kwargs)
             calls["n"] += 1
             if calls["n"] > 1:  # second reset returns a perturbed obs
-                import numpy as np
-
                 perturbed = obs.copy()
                 perturbed[0] = (perturbed[0] + calls["n"]) % env.width
                 return perturbed, info

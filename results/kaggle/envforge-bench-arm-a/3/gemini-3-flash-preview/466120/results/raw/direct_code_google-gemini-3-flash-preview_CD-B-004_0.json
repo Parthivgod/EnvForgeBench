@@ -1,0 +1,61 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-B-004",
+  "family": "collection_delivery",
+  "difficulty_tier": "B",
+  "method": "direct_code",
+  "model": "google/gemini-3-flash-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 14.46
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = 5\n        self.height = 5\n        # Actions: 0: Up, 1: Down, 2: Left, 3: Right, 4: Pickup, 5: Dropoff\n        self.action_space = spaces.Discrete(6)\n        # Observation: [agent_x, agent_y, obj1_status, obj2_status, storage_x, storage_y]\n        # status: 0=floor, 1=carried, 2=stored\n        self.observation_space = spaces.Box(0.0, 5.0, shape=(6,), dtype=np.float64)\n        \n        self.start_pos = (0, 0)\n        self.obj_locs = [(1, 3), (3, 1)]\n        self.storage_loc = (4, 4)\n        self.max_steps = 100\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._agent_pos = list(self.start_pos)\n        self._obj_statuses = [0, 0]  # 0: Floor, 1: Carried, 2: Stored\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        reward = -0.1  # Step penalty\n        terminated = False\n        action = int(action)\n\n        if action < 4:\n            # Movement\n            dx, dy = self._moves[action]\n            nx, ny = self._agent_pos[0] + dx, self._agent_pos[1] + dy\n            if 0 <= nx < self.width and 0 <= ny < self.height:\n                self._agent_pos = [nx, ny]\n        \n        elif action == 4:\n            # Pickup (Only one object at a time)\n            is_carrying = any(s == 1 for s in self._obj_statuses)\n            if not is_carrying:\n                for i in range(len(self.obj_locs)):\n                    if tuple(self._agent_pos) == self.obj_locs[i] and self._obj_statuses[i] == 0:\n                        self._obj_statuses[i] = 1\n                        reward += 5.0\n                        break\n        \n        elif action == 5:\n            # Dropoff\n            if tuple(self._agent_pos) == self.storage_loc:\n                for i in range(len(self._obj_statuses)):\n                    if self._obj_statuses[i] == 1:\n                        self._obj_statuses[i] = 2\n                        reward += 10.0\n                        break\n                \n                # Check if all objects are stored\n                if all(s == 2 for s in self._obj_statuses):\n                    terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n        \n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        return np.array([\n            float(self._agent_pos[0]), \n            float(self._agent_pos[1]),\n            float(self._obj_statuses[0]),\n            float(self._obj_statuses[1]),\n            float(self.storage_loc[0]),\n            float(self.storage_loc[1])\n        ], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 6,
+    "obs_shape": [
+      6
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

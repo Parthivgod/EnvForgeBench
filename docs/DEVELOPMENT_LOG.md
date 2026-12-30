@@ -5,6 +5,341 @@ complete when its checkpoint criteria are met.
 
 ---
 
+## 2026-12-30 — Post-release demo and repository cleanup
+
+- Updated the README with local quickstarts, study findings and a raw-record
+  reproduction example. Added a results guide linking studies to their data
+  and analysis scripts.
+- Added three Grid Navigation examples, an offline viewer and a replay data
+  builder. The viewer shows recorded validator reports and Gymnasium steps
+  along BFS routes. Its extra step-budget check compares path length with the
+  episode limit. Replay uses no trained policy. The optional Streamlit editor
+  validates edited DSL and renders the environment locally.
+- Removed obsolete placeholders and unused imports. Isolated prompt regeneration
+  tests in a temporary directory. Raw records and benchmark protocols were unchanged.
+- Playwright verified local playback, pause, reset, stepping, goal arrival,
+  truncation, blocked routes, DSL inspection and validator details at desktop
+  and mobile widths. Captured the full-page preview in `docs/demo.png`.
+  `python -m pytest -q` passed all 107 tests. Targeted Ruff checks passed.
+- Added a limitations section to the README. Prepared the static replay for
+  GitHub Pages on a separate `gh-pages` branch with four web assets
+  (`index.html`, `demo.css`, `data.js`, `demo.js`) and no execution backend.
+
+---
+
+## 2026-08-27 — Stress-test consolidation and claim lock complete
+
+Phases 1–4 of the post-stress-test consolidation plan were completed using
+only stored/downloaded artifacts. No Kaggle task, notebook, LLM generation,
+repair call, or PPO run was started or queued.
+
+### Reporting semantics correction
+
+- `kaggle/analyze_results.py` and `experiments/aggregate.py` now distinguish
+  the raw reachability/`solvable` flag from the complete prerequisite gate:
+  schema valid AND execution valid AND reachability passed. Generated tables
+  report explicit counts and rates for reachability, fully gated,
+  PPO-eligible, and learnable outcomes.
+- The corrected cross-model table contains 807/1,080 reachability flags and
+  804/1,080 fully gated records. PPO records exist for exactly those 804
+  eligible environments. The three-record difference is the documented Arm C
+  `solvable=true`/`execution_valid=false` inconsistency; raw files remain
+  unchanged.
+- Added regression coverage proving that a reachability flag cannot be counted
+  as a fully gated outcome when execution failed. The benchmark prompts,
+  thresholds, and raw records were not modified; this is analysis revision
+  1.1, not a benchmark-version change.
+
+### Consolidated descriptive analysis
+
+- Added `experiments/consolidate_stress_test.py`, an offline-only reporter with
+  no model, PPO, or Kaggle execution path. It checks that corrected structural
+  counts match the five-seed workload and that reused seed-0 learnability
+  counts match the original nine Kaggle cells.
+- Generated `results/processed/consolidated_stress_test.csv`, joining exact
+  schema, execution, reachability, fully gated, seed-0, and five-seed metrics
+  for all 9 model–arm cells.
+- Generated `paper/OBSERVATIONS_STRESS_TEST.md`, a descriptive results section
+  with exact numerators/denominators, repair-attempt results, five-seed
+  stability classes, variance outliers, and the observed structural-versus-PPO
+  relationship. `paper/REPORT.md` now identifies its existing quantitative
+  table as the historical local Claude baseline and points to the cross-model
+  stress-test update.
+
+### Existing-data failure analyses
+
+- Generated `repair_unresolved_cases.csv` and
+  `repair_unresolved_summary.csv`. After three attempts, 32 initial failures
+  remained: 12 Gemini 3 Flash, 6 Gemini 3.1 Flash Lite, and 14 GPT-5.4 Nano.
+  In 28/32 cases the terminal failure identifiers were disjoint from the
+  original identifiers, 3/32 retained the same identifiers, and 1/32 retained
+  an original identifier while changing the signature. At least one repair
+  regression occurred in 30/32 unresolved cases.
+- Generated `five_seed_sensitive_cases.csv`,
+  `five_seed_sensitivity_breakdown.csv`, and
+  `five_seed_sensitivity_drivers.csv`. All 113 sensitive cases crossed the
+  success-improvement threshold across seeds; 66 also crossed the return
+  threshold, and 44 changed exploit flags. Grid Navigation contained 95/264
+  sensitive environments, compared with 12/241 Collection & Delivery and
+  6/299 Resource Task environments. Tier A had 46/213 sensitive environments;
+  Tier C had 12/185.
+
+### Claim lock and verification
+
+- Generated `results/processed/claim_ledger.csv` and
+  `paper/CLAIM_LEDGER.md`. The headline is locked as: “Structural validity is
+  descriptively decoupled from learnability under the fixed 8,000-step PPO
+  smoke-test budget.” The ledger explicitly excludes interpretations of
+  statistical independence, convergence, or theoretical learnability.
+- The complete offline regeneration chain succeeded for the local aggregate,
+  corrected Kaggle comparison, repair summaries, five-seed summaries, and
+  integrated stress-test artifacts. Ruff passed on all touched Python files,
+  `git diff --check` reported no whitespace errors, and the full deterministic
+  suite passed: 106 tests.
+- New experiments, models, prompts, Benchmark v2, generation replication,
+  multi-budget learning curves, Arm A hardening, inferential-statistics
+  infrastructure, and publication packaging remain deferred.
+
+---
+
+## 2026-08-27 — Five-seed PPO stress test complete
+
+- Quota preflight: `kaggle quota` reported 30.00/30.00 GPU-hours and
+  20.00/20.00 TPU-hours remaining, refreshing 2026-08-29. This experiment
+  makes no LLM/model-proxy calls, so it consumes no daily model-call quota.
+- Local preflight: 12 logical CPU threads, 15.7 GB RAM (4.22 GB initially
+  free), 92.87 GB free disk, Intel integrated graphics, and no CUDA GPU.
+  Execution is therefore strictly sequential by model.
+- Fixed workload: 804 already-gated stored environments, 4,020 five-seed
+  outcomes, and 3,216 new 8,000-step PPO trainings after seed-0 reuse.
+  Per-model new-run counts are 920 GPT-5.4 Nano, 1,180 Gemini 3.1 Flash Lite,
+  and 1,116 Gemini 3 Flash.
+- Added and tested an exact `--model` execution filter and per-environment
+  progress logging. A one-environment GPT calibration wrote all five records
+  (seed 0 reused, seeds 1–4 trained) in 90.70 seconds.
+- Started `experiments/run_five_seed_sequential.ps1`, which runs GPT-5.4 Nano,
+  Gemini 3.1 Flash Lite, and Gemini 3 Flash in separate sequential processes,
+  then regenerates the two five-seed summary tables. All seed records remain
+  append-only and resumable. Step 2 is not complete until the launcher exits
+  successfully and the 4,020-record integrity check passes.
+
+### CPU cutover to Kaggle
+
+- The local launcher was stopped at 27 valid append-only seed records. All 27
+  parsed successfully; their set hash is
+  `76ad678fcf647196a98178d9f3e50959976c58fd9b3356a585b98d44aca04ee8`.
+- PPO now explicitly sets `device="cpu"`; the 8,000-step budget, seeds,
+  thresholds, and all other PPO hyperparameters are unchanged. The three
+  portable kernels resolved 227 GPT, 295 Gemini 3.1, and 282 Gemini 3 Flash
+  gated environments in local dry runs.
+- Versioned the private `parthivgod/envforge-bench-core` dataset and created
+  private `parthivgod/envforge-five-seed-input-v1`. The input snapshot contains
+  804 source records plus the 27 partial seeds; the compressed payload hash is
+  `84a0c867393c2d240cd596e6ef8b97c394a72458491850a9e18ef2b0b1fdd068`.
+- GPT kernel v1 failed before PPO because Kaggle automatically expanded the
+  attached ZIP datasets. No seed result was produced. The runner now supports
+  both packed local staging and Kaggle's unpacked mount layout.
+- Private CPU kernels `envforge-five-seed-gpt-cpu` v2,
+  `envforge-five-seed-gemini-31-cpu` v1, and
+  `envforge-five-seed-gemini-3-cpu` v1 completed. Their outputs were downloaded
+  after completion; no new notebook, PPO, repair, or model run was started
+  during the analysis session.
+
+### Completion and findings
+
+- All 4,020 expected seed records passed source-record, environment, identity,
+  frozen-threshold, 8,000-timestep, coverage, and notebook-manifest checks.
+  The 27 preserved local records were byte-identical to Kaggle's copies, and
+  the remaining 3,993 were appended without overwriting existing raw data.
+- Model-batch record-set hashes are GPT-5.4 Nano
+  `5aa847ffa6d28caf151ae72e2662fff7cb5ce889ac3f389b20566cf0e95f4058`,
+  Gemini 3.1 Flash Lite
+  `d9c353202251b4045822855f1e04b9a6e95c63d737a2afc42e8508812defe6df`,
+  and Gemini 3 Flash
+  `67fb8b651b807d513cd19919a9d5ba4bc33fbc59b875937298f35c33677954a2`.
+- The original benchmark-level seed-0 learnability score was 131/1,080
+  prompts (12.1296296%). Across five seeds, the corresponding fixed-prompt
+  score was 704/5,400 (13.0370370%), where non-gated prompt-seed cells cannot
+  meet the criterion; this is a difference of +0.9074074 percentage points.
+  Among the 4,020 actually evaluated gated seed outcomes, 704 (17.5124378%)
+  met the criterion. Cell-level fixed-prompt changes ranged from -0.8333333
+  points (GPT-5.4 Nano, direct code) to +2.8333333 points (Gemini 3 Flash,
+  structured DSL).
+- Among the 804 fully gated environments, 88 (10.9452736%) were learnable for
+  all five seeds, 603 (75.0000000%) were not learnable for any seed, and 113
+  (14.0547264%) were seed-sensitive. Thus the low aggregate signal persists,
+  although individual seed sensitivity is material and reaches 16/72
+  (22.2222222%) in the GPT-5.4 Nano direct-code cell.
+- Three Arm C records were not re-evaluated because they reported
+  `solvable=true` together with `execution_valid=false`. They remain untouched
+  in the raw results and are documented in
+  `results/processed/exclusions.md`; this accounts for 807 standalone
+  solvability flags versus 804 environments passing the full evaluation gate.
+- The headline claim survives with scoped wording: structural validity is
+  descriptively decoupled from learnability under the fixed 8,000-step PPO
+  smoke-test budget. It is not a claim of theoretical learnability or PPO
+  convergence. The five-seed stress test does not materially raise the low
+  learnability rates despite high gated-environment rates in several cells.
+- Regenerated outputs are `results/processed/five_seed_environments.csv`,
+  `results/processed/five_seed_cells.csv`, and
+  `results/processed/five_seed_stress_test.csv`. Broader model coverage,
+  Benchmark v2, multi-budget learning curves, generation replication, Arm A
+  hardening, inferential-statistics infrastructure, and publication packaging
+  remain deferred.
+
+---
+
+## 2026-08-26 — Frozen-first-pass repair ablation complete; PPO still paused
+
+Step 1 was executed against the 360 hash-frozen Arm B first-pass records. No
+first pass was regenerated, no new environment/model/prompt was added, and no
+Kaggle benchmark task or PPO evaluation was started. The Model Proxy was used
+only for adaptive repair calls capped at 4,096 output tokens.
+
+- Integrity check: 360/360 ablation records match their frozen-input hashes.
+  The 111 failed first passes produced 189 repair attempts; every attempt has
+  input/output token counts, latency, supplied error codes, outcome, and fixed
+  and introduced failure identifiers.
+- Gemini 3 Flash: solvability-valid records increased from 103/120 without
+  repair to 108/120 after one repair and remained 108/120 after up to three.
+  Five cases succeeded on attempt 1; none first succeeded later.
+- Gemini 3.1 Flash Lite: 108/120 increased to 114/120 after one repair and
+  remained 114/120 after up to three. Six cases succeeded on attempt 1.
+- GPT-5.4 Nano: 38/120 increased to 96/120 after one repair, 102/120 after two,
+  and 106/120 after up to three. Successes first occurred on attempts 1/2/3
+  for 58/6/4 cases, respectively.
+- Thus frozen-input repair alone did not reproduce the independent-generation
+  Arm C GPT result of 118/120: it recovered 68 of the 82 Arm B failures and
+  reached 106/120, 12 cases below Arm C. It accounts for 68/80 of the observed
+  80-case Arm B-to-C increase, while the remaining difference is not
+  attributable to repair alone in this ablation.
+- Repair-regression evidence was retained rather than cleaned: 12 Gemini 3
+  Flash, 5 Gemini 3.1 Flash Lite, and 22 GPT-5.4 Nano cases introduced at least
+  one new failure identifier during the repair loop.
+- Derived outputs: `results/processed/repair_ablation_overall.csv` and
+  `results/processed/repair_ablation_summary.csv`, both regenerated from the
+  append-only records under `results/raw/frozen_repair_ablation/v1/`.
+
+Step 2 remains READY, NOT RUN. The five-seed PPO stress test and any final
+benchmark run are paused pending explicit user approval, so no conclusion
+about the stability of the learnability headline is recorded yet.
+
+---
+
+## 2026-08-25 — Resource-constrained stress-test implementation (execution deferred)
+
+The next-step scope was reduced to two experiments only. No Kaggle task was
+pushed or run, no repair-model call was made, and no PPO training was started.
+Broader models, Benchmark v2, multi-budget curves, generation replication,
+Arm A hardening, inferential-statistics infrastructure, and publication
+packaging remain explicitly deferred.
+
+### Step 1 — frozen-first-pass repair ablation: READY, NOT RUN
+
+- `experiments/frozen_repair_ablation.py` freezes the latest corrected Arm B
+  first-pass records and derives all three conditions from one adaptive repair
+  trajectory: no repair, the attempt-1 prefix, and the up-to-attempt-3 result.
+- Generated `results/processed/frozen_arm_b_first_pass.jsonl`: 360 hash-linked
+  inputs (120 per model), including the parsed DSL/raw response, original
+  reports, task prompt, source-record hash, and frozen-input hash.
+- The manifest contains 111 failed first passes eligible for repair: Gemini 3
+  Flash 17, Gemini 3.1 Flash Lite 12, and GPT-5.4 Nano 82. Failure classes are
+  preserved as generation/schema/execution/reachability.
+- Attempt records include error codes supplied, fixed and introduced failure
+  identifiers, the outcome after each attempt, input/output tokens, latency,
+  and first successful attempt. The reporter aggregates success by model and
+  initial failure class.
+- Safety gate: `run` refuses to make repair calls without explicit
+  `--execute`. A complete trajectory has an upper bound of 333 repair calls,
+  with early stopping after success.
+- The requested causal finding cannot yet be stated: a frozen-first-pass
+  repair ablation necessarily requires repair-model calls. Existing Arm C
+  repairs cannot substitute because they begin from independently generated
+  first passes.
+
+### Step 2 — five-seed PPO re-evaluation: READY, NOT RUN
+
+- `experiments/five_seed_reeval.py` discovers only stored environments that
+  passed structural/schema, execution, and solvability gates. It reuses stored
+  DSLs for Arms B/C and re-sandboxes stored code before loading Arm A.
+- Offline plan: 804 eligible stored environments × seeds `{0,1,2,3,4}` =
+  4,020 seed outcomes. Reusing the matching stored seed-0 result leaves 3,216
+  future PPO trainings at the unchanged 8,000-step Kaggle budget.
+- Append-only seed records retain source/environment hashes and frozen
+  thresholds. Reports provide per-environment mean, sample standard deviation,
+  min/max return and success improvement, learnable-seed fraction, and
+  stable-learnable / stable-not-learnable / seed-sensitive classification,
+  plus per-cell summaries.
+- Safety gate: `run` refuses PPO training without explicit `--execute`.
+- The original structural-validity-versus-learnability headline has not been
+  stress-tested yet and is neither confirmed nor revised by this implementation
+  work alone.
+
+Focused verification: 6 new tests pass for frozen branching, error/regression
+metadata, token-usage enforcement, seed descriptives, stable/sensitive
+classification, and seed-0 reuse without live model or PPO execution.
+
+---
+
+## 2026-08-25 — Kaggle benchmark correction and completed cross-model rerun
+
+### Investigation and corrections
+
+- The first capped rerun (Arm A v2, B v9, C v2) was invalid despite Kaggle's
+  `COMPLETED` status: all 1,080 raw records failed before evaluation because
+  the shared adapter forwarded `max_output_tokens`, while the Kaggle SDK's
+  completions path accepts `max_tokens`. These downloaded artifacts remain
+  under `results/kaggle/` as audit evidence and are excluded from results.
+- Froze the Kaggle generation cap at `max_tokens=4096`, retained the value in
+  every raw record as `generation_max_output_tokens`, rebuilt and versioned
+  `parthivgod/envforge-bench-core`, and repushed all arms.
+- Added schema-level family/action consistency: `interact` is rejected for
+  `grid_navigation` and `resource_task`, with known-bad tests.
+- Added `kaggle/analyze_results.py`. It requires 120 unique raw records per
+  run, rejects adapter-wide pre-evaluation failures even when Kaggle reports
+  completion, preserves evaluated model-generation failures as benchmark
+  data, and regenerates `results/kaggle/full_comparison.csv`.
+- Corrected local aggregation so the primary comparison uses only the 360
+  seed-0 records; the 50 additional RL seed records are now reported only in
+  `multiseed_sensitivity.csv`. The reproducible result is 25 eligible tasks,
+  4 seed-sensitive, correcting the earlier log's 30-task/3-flip statement.
+
+### Corrected Kaggle tasks and results — COMPLETE
+
+- Arm A v3: https://www.kaggle.com/benchmarks/tasks/parthivgod/envforge-bench-arm-a/3
+- Arm B v10: https://www.kaggle.com/benchmarks/tasks/parthivgod/envforge-bench-arm-b/10
+- Arm C v3: https://www.kaggle.com/benchmarks/tasks/parthivgod/envforge-bench-arm-c/3
+- All three tasks attach both versioned datasets: `envforge-bench-core` and
+  frozen `envforge-bench-v1`.
+- Nine runs completed and passed the artifact gate: 3 arms × 3 models × 120
+  prompts = 1,080 evaluated raw records, with zero unevaluated adapter errors.
+  Learnability values are PPO smoke-test outcomes under the frozen Kaggle
+  8k-step budget, not proofs of learnability or convergence.
+
+| arm | model | schema/structural | exec | solvable | learnable | constraint |
+|---|---|---:|---:|---:|---:|---:|
+| Direct Code | Gemini 3 Flash | 0.9750 | 0.9750 | 0.5667 | 0.1500 | n/a |
+| Direct Code | Gemini 3.1 Flash Lite | 1.0000 | 0.9417 | 0.5583 | 0.0667 | n/a |
+| Direct Code | GPT-5.4 Nano | 0.9833 | 0.9750 | 0.6000 | 0.1500 | n/a |
+| Structured DSL | Gemini 3 Flash | 0.9250 | 0.9250 | 0.8583 | 0.1417 | 0.9769 |
+| Structured DSL | Gemini 3.1 Flash Lite | 0.9667 | 0.9667 | 0.9000 | 0.1417 | 0.9814 |
+| Structured DSL | GPT-5.4 Nano | 0.3417 | 0.3417 | 0.3167 | 0.0083 | 0.9657 |
+| DSL + Repair | Gemini 3 Flash | 0.9667 | 0.9500 | 0.9417 | 0.1500 | 0.9767 |
+| DSL + Repair | Gemini 3.1 Flash Lite | 1.0000 | 1.0000 | 1.0000 | 0.1333 | 0.9725 |
+| DSL + Repair | GPT-5.4 Nano | 1.0000 | 0.9917 | 0.9833 | 0.1500 | 0.9828 |
+
+Findings: the structured and repair arms materially improve deterministic
+solvability for both Gemini models. GPT-5.4 Nano performs poorly in one-pass
+structured generation but repair recovers it from 0.3167 to 0.9833
+solvability. Across all models and arms, high validity/solvability still does
+not imply learning under the fixed 8k-step smoke-test budget.
+
+Verification: 91 pytest tests pass; touched Python files pass Ruff E/F/I and
+format checks. The full comparison is reproducible from downloaded raw
+artifacts with `python kaggle/analyze_results.py`.
+
+---
+
 ## 2026-08-23 — Session 1: Environment setup, repo skeleton, Phase 0, Phase 1 vertical slice
 
 ### Environment setup

@@ -1,0 +1,11 @@
+model,failure_class,n,no_repair_success_rate,one_repair_success_rate,three_repair_success_rate,success_on_attempt_1,success_on_attempt_2,success_on_attempt_3,cases_with_regression,mean_input_tokens_per_successful_attempt,mean_output_tokens_per_successful_attempt,mean_latency_seconds_per_successful_attempt
+google/gemini-3-flash-preview,generation,1,0.0,0.0,0.0,0,0,0,1,,,
+google/gemini-3-flash-preview,none,103,1.0,1.0,1.0,0,0,0,0,,,
+google/gemini-3-flash-preview,reachability,8,0.0,0.25,0.25,2,0,0,6,543.5,2611.5,15.926200000000001
+google/gemini-3-flash-preview,schema,8,0.0,0.375,0.375,3,0,0,5,561.0,1341.6666666666667,9.070300000000001
+google/gemini-3.1-flash-lite-preview,none,108,1.0,1.0,1.0,0,0,0,0,,,
+google/gemini-3.1-flash-lite-preview,reachability,8,0.0,0.375,0.375,3,0,0,5,452.6666666666667,359.3333333333333,1.8844333333333332
+google/gemini-3.1-flash-lite-preview,schema,4,0.0,0.75,0.75,3,0,0,0,430.6666666666667,387.6666666666667,2.3595
+openai/gpt-5.4-nano-2026-03-17,none,38,1.0,1.0,1.0,0,0,0,0,,,
+openai/gpt-5.4-nano-2026-03-17,reachability,3,0.0,0.0,0.3333333333333333,0,1,0,1,448.0,215.0,2.0228
+openai/gpt-5.4-nano-2026-03-17,schema,79,0.0,0.7341772151898734,0.8481012658227848,58,5,4,21,474.5223880597015,346.64179104477614,2.967189552238806

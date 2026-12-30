@@ -1,10 +1,10 @@
-arm,family,n,schema_valid_rate,solvable_rate,learnable_rate
-Direct Code,collection_delivery,40,1.0,0.25,0.05
-Direct Code,grid_navigation,40,1.0,0.6,0.4
-Direct Code,resource_task,40,1.0,0.975,0.05
-Structured DSL,collection_delivery,60,0.9833,0.9833,0.1667
-Structured DSL,grid_navigation,56,0.9643,0.9643,0.5536
-Structured DSL,resource_task,54,0.9815,0.8519,0.0741
-DSL + Repair,collection_delivery,40,0.975,0.975,0.1
-DSL + Repair,grid_navigation,40,0.975,0.975,0.475
-DSL + Repair,resource_task,40,0.85,0.85,0.05
+arm,family,n,schema_valid_count,schema_valid_rate,execution_valid_count,execution_success_rate,reachability_pass_count,reachability_pass_rate,fully_gated_count,fully_gated_rate,learnable_count,learnable_rate
+Direct Code,collection_delivery,40,40,1.0,40,1.0,10,0.25,10,0.25,2,0.05
+Direct Code,grid_navigation,40,40,1.0,40,1.0,24,0.6,24,0.6,16,0.4
+Direct Code,resource_task,40,40,1.0,40,1.0,39,0.975,39,0.975,2,0.05
+Structured DSL,collection_delivery,40,39,0.975,39,0.975,39,0.975,39,0.975,4,0.1
+Structured DSL,grid_navigation,40,38,0.95,38,0.95,38,0.95,38,0.95,20,0.5
+Structured DSL,resource_task,40,39,0.975,39,0.975,32,0.8,32,0.8,2,0.05
+DSL + Repair,collection_delivery,40,39,0.975,39,0.975,39,0.975,39,0.975,4,0.1
+DSL + Repair,grid_navigation,40,39,0.975,39,0.975,39,0.975,39,0.975,19,0.475
+DSL + Repair,resource_task,40,34,0.85,34,0.85,34,0.85,34,0.85,2,0.05

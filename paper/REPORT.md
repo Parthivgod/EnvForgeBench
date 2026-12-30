@@ -1,8 +1,11 @@
 # EnvForge-Bench: Benchmarking LLMs as Reinforcement Learning Environment Designers
 
-**Technical report — v1.0 (draft; numbers finalized from `results/raw/` after
-the full Arms A–C run; every reported figure regenerates via
-`python experiments/aggregate.py`)**
+**Technical report — v1.0 draft, analysis revision 1.1.** The original local
+single-model baseline regenerates via `python experiments/aggregate.py`. The
+later three-model Kaggle evaluation, frozen repair ablation, and five-seed PPO
+stress test are consolidated in `paper/OBSERVATIONS_STRESS_TEST.md` via
+`python experiments/consolidate_stress_test.py`. The benchmark prompts and raw
+records were not changed by this reporting revision.
 
 ## 1. Abstract
 
@@ -95,7 +98,7 @@ Model: anthropic/claude-sonnet-5@default via the Kaggle Model Proxy
 at version 1.0 before the run. RL: PPO, 15,000 timesteps, frozen
 thresholds (return improvement ≥ 1.0; success improvement ≥ 0.2).
 
-## 10. Quantitative results
+## 10. Quantitative results — original local baseline
 
 Full Arms A–C run, benchmark v1 (120 prompts), anthropic/claude-sonnet-5,
 PPO @ 15,000 timesteps, seed 0. Regenerated from results/raw/ via
@@ -113,11 +116,18 @@ schema validation, by design (naive baseline).
 \** Arm A solvability uses a labeled random-probe approximation (no DSL
 layout to BFS over).
 
-Key findings:
+These values are the original Claude Sonnet local baseline and are retained as
+historical results. They must not be substituted for the later cross-model
+Kaggle results. The current nine-cell table, exact gate definitions, repair
+ablation, and five-seed results are reported in
+`paper/OBSERVATIONS_STRESS_TEST.md`.
 
-- **H3 strongly confirmed**: executability is near-universal (97–100%) while
-  learnability under the frozen budget is 17–22%. "It runs" says almost
-  nothing about "it teaches anything."
+Key findings for this original baseline:
+
+- **H3 supported in this baseline**: executability is 93–100% while
+  learnability under the frozen budget is 17–22%. The later five-seed claim is
+  scoped in `paper/CLAIM_LEDGER.md` as descriptive decoupling under the fixed
+  PPO smoke-test budget.
 - **H1 (structured > direct) holds where it is measurable**: DSL-constrained
   generation reaches 91% solvability vs 61% for direct code under the
   probe-based check.
@@ -153,9 +163,14 @@ See paper/notes/case_studies.md (five studies per PRD §36).
 ## 14. Reproducibility
 
 Everything regenerates from the repo: `pytest` (deterministic suite),
-`python experiments/run_all_arms.py --all --model <slug>` (benchmark),
-`python experiments/aggregate.py` (tables + figures). Raw per-example
-JSON is append-only under results/raw/.
+`python experiments/aggregate.py` (original local tables + figures),
+`python kaggle/analyze_results.py` (downloaded cross-model component table),
+`python experiments/frozen_repair_ablation.py report` (repair summaries),
+`python experiments/five_seed_reeval.py report` (five-seed summaries), and
+`python experiments/consolidate_stress_test.py` (integrated observations,
+failure analyses, and claim ledger). Raw per-example JSON is append-only under
+`results/raw/`. Commands that generate environments, call repair models, or
+train PPO are intentionally separate and execution-gated.
 
 ## 15. Conclusion
 

@@ -1,0 +1,215 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "GN-B-008",
+  "family": "grid_navigation",
+  "difficulty_tier": "B",
+  "method": "structured",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "constraint_match": 1.0,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 8000,
+    "baseline_return": -47.57499999999989,
+    "trained_return": -208.00000000000063,
+    "baseline_success_rate": 0.1,
+    "trained_success_rate": 0.0,
+    "baseline_episode_length": 195.5,
+    "trained_episode_length": 200.0,
+    "return_improvement": -160.42500000000075,
+    "success_improvement": -0.1,
+    "learning_curve": [
+      {
+        "timestep": 1600.0,
+        "mean_return": -207.00000000000063,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 3200.0,
+        "mean_return": -207.00000000000063,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 4800.0,
+        "mean_return": -208.00000000000063,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 6400.0,
+        "mean_return": -208.00000000000063,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 8000.0,
+        "mean_return": -208.00000000000063,
+        "success_rate": 0.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "return improvement -160.425 < 1.0; success improvement -0.100 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "first_pass": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [
+          {
+            "code": "NO_EPISODE_END_IN_ROLLOUT",
+            "path": "rollout",
+            "message": "no termination or truncation within 100 random steps"
+          }
+        ],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "goal_distance": 14
+        }
+      }
+    },
+    "final": {
+      "schema": {
+        "validator": "schema",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "execution": {
+        "validator": "execution",
+        "passed": true,
+        "errors": [],
+        "warnings": [
+          {
+            "code": "NO_EPISODE_END_IN_ROLLOUT",
+            "path": "rollout",
+            "message": "no termination or truncation within 100 random steps"
+          }
+        ],
+        "info": {
+          "rollout_steps": 100
+        }
+      },
+      "reachability": {
+        "validator": "reachability",
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "info": {
+          "goal_distance": 14
+        }
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": 14,
+  "error": null,
+  "timing": {
+    "seconds": 16.57
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"grid_navigation\", \"seed\": 0, \"grid\": {\"width\": 8, \"height\": 8}, \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]}, \"objects\": {\"obstacles\": {\"count\": 10, \"hazard\": false}, \"goal\": {\"type\": \"single_target\", \"position\": [7, 7]}}, \"action_space\": {\"type\": \"discrete\", \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\"]}, \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true, \"include_target_state\": true, \"include_goal_position\": true, \"include_resource_level\": false}, \"reward\": {\"goal_reached\": 15.0, \"target_collected\": 0.0, \"successful_delivery\": 0.0, \"invalid_move\": -1.0, \"step_cost\": -0.05, \"hazard_penalty\": -5.0}, \"resource\": null, \"termination\": {\"success_condition\": \"goal_reached\", \"max_steps\": 200}}",
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "grid_navigation",
+    "seed": 0,
+    "grid": {
+      "width": 8,
+      "height": 8
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 10,
+        "hazard": false
+      },
+      "goal": {
+        "type": "single_target",
+        "position": [
+          7,
+          7
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": false
+    },
+    "reward": {
+      "goal_reached": 15.0,
+      "target_collected": 0.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "hazard_penalty": -5.0
+    },
+    "resource": null,
+    "termination": {
+      "success_condition": "goal_reached",
+      "max_steps": 200
+    }
+  },
+  "reward_heuristic_banner": "heuristic diagnostic \u2014 not a proof of reward hacking or mis-design",
+  "validator_errors": [],
+  "exploit_suspected": false,
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

@@ -53,7 +53,7 @@ def render(record: dict) -> str:
         f"- failure labels: {', '.join(record.get('failure_labels') or []) or 'none'}",
         f"- repairs: {len(record.get('repairs') or [])}"
         if record.get("method") == "structured_repair" else
-        f"- repairs: n/a (not a repair arm)",
+        "- repairs: n/a (not a repair arm)",
         f"- error: {str(record.get('error'))[:300] or 'none'}",
     ]
     if rl:
@@ -108,7 +108,7 @@ def main() -> int:
         ("Case 4 — repair successfully fixes an environment",
          lambda r: (r.get("method") == "structured_repair"
                     and r.get("repairs")
-                    and not final(r).get("solvable") is None
+                    and final(r).get("solvable") is not None
                     and (final(r).get("solvable")
                          or final(r).get("execution_valid")))),
         ("Case 5 — executes and is solvable but not learnable in budget",

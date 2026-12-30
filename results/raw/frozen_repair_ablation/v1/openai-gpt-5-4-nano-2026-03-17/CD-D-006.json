@@ -1,0 +1,469 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "055997410adca602050f47ee2a2b33e1db2b8ab9f57ea1748862122d22e0621c",
+  "source_record_sha256": "9cfa4a2224a85d8f6b2959db8f2f7d329ac698b3ae88070b8357eef90192d0c5",
+  "task_id": "CD-D-006",
+  "family": "collection_delivery",
+  "difficulty_tier": "D",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "failure_class_before_repair": "reachability",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "UNREACHABLE_GOAL",
+        "UNREACHABLE_TARGET"
+      ],
+      "errors": [
+        {
+          "code": "UNREACHABLE_GOAL",
+          "message": "goal (19, 19) is unreachable from start (0, 0)",
+          "path": "objects.goal",
+          "stage": "reachability"
+        },
+        {
+          "code": "UNREACHABLE_TARGET",
+          "message": "target (9, 1) is unreachable from start (0, 0)",
+          "path": "objects.targets[0]",
+          "stage": "reachability"
+        },
+        {
+          "code": "UNREACHABLE_TARGET",
+          "message": "target (0, 11) is unreachable from start (0, 0)",
+          "path": "objects.targets[1]",
+          "stage": "reachability"
+        },
+        {
+          "code": "UNREACHABLE_TARGET",
+          "message": "target (9, 19) is unreachable from start (0, 0)",
+          "path": "objects.targets[2]",
+          "stage": "reachability"
+        },
+        {
+          "code": "UNREACHABLE_TARGET",
+          "message": "target (4, 5) is unreachable from start (0, 0)",
+          "path": "objects.targets[3]",
+          "stage": "reachability"
+        },
+        {
+          "code": "UNREACHABLE_TARGET",
+          "message": "target (8, 5) is unreachable from start (0, 0)",
+          "path": "objects.targets[4]",
+          "stage": "reachability"
+        },
+        {
+          "code": "UNREACHABLE_TARGET",
+          "message": "target (13, 15) is unreachable from start (0, 0)",
+          "path": "objects.targets[5]",
+          "stage": "reachability"
+        }
+      ],
+      "failure_class": "reachability",
+      "failure_ids": [
+        "reachability:UNREACHABLE_GOAL:objects.goal",
+        "reachability:UNREACHABLE_TARGET:objects.targets[0]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[1]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[2]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[3]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[4]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[5]"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "reachability",
+      "error_codes": [
+        "UNREACHABLE_GOAL",
+        "UNREACHABLE_TARGET"
+      ],
+      "failure_ids": [
+        "reachability:UNREACHABLE_GOAL:objects.goal",
+        "reachability:UNREACHABLE_TARGET:objects.targets[0]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[1]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[2]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[3]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[4]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[5]"
+      ],
+      "errors": [
+        {
+          "stage": "reachability",
+          "code": "UNREACHABLE_GOAL",
+          "path": "objects.goal",
+          "message": "goal (19, 19) is unreachable from start (0, 0)"
+        },
+        {
+          "stage": "reachability",
+          "code": "UNREACHABLE_TARGET",
+          "path": "objects.targets[0]",
+          "message": "target (9, 1) is unreachable from start (0, 0)"
+        },
+        {
+          "stage": "reachability",
+          "code": "UNREACHABLE_TARGET",
+          "path": "objects.targets[1]",
+          "message": "target (0, 11) is unreachable from start (0, 0)"
+        },
+        {
+          "stage": "reachability",
+          "code": "UNREACHABLE_TARGET",
+          "path": "objects.targets[2]",
+          "message": "target (9, 19) is unreachable from start (0, 0)"
+        },
+        {
+          "stage": "reachability",
+          "code": "UNREACHABLE_TARGET",
+          "path": "objects.targets[3]",
+          "message": "target (4, 5) is unreachable from start (0, 0)"
+        },
+        {
+          "stage": "reachability",
+          "code": "UNREACHABLE_TARGET",
+          "path": "objects.targets[4]",
+          "message": "target (8, 5) is unreachable from start (0, 0)"
+        },
+        {
+          "stage": "reachability",
+          "code": "UNREACHABLE_TARGET",
+          "path": "objects.targets[5]",
+          "message": "target (13, 15) is unreachable from start (0, 0)"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "FORBIDDEN_FIELD"
+      ],
+      "failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.targets.positions"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "FORBIDDEN_FIELD",
+          "path": "objects.targets.positions",
+          "message": "Extra inputs are not permitted"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "aa973e81ab6217e0db6912aa437d0f5771ef5662e00d888507134878b369013a",
+      "error_codes_supplied": [
+        "UNREACHABLE_GOAL",
+        "UNREACHABLE_TARGET"
+      ],
+      "failure_ids_supplied": [
+        "reachability:UNREACHABLE_GOAL:objects.goal",
+        "reachability:UNREACHABLE_TARGET:objects.targets[0]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[1]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[2]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[3]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[4]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[5]"
+      ],
+      "fixed_failure_ids": [],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": false,
+        "failure_class": "reachability",
+        "error_codes": [
+          "UNREACHABLE_GOAL",
+          "UNREACHABLE_TARGET"
+        ],
+        "failure_ids": [
+          "reachability:UNREACHABLE_GOAL:objects.goal",
+          "reachability:UNREACHABLE_TARGET:objects.targets[0]",
+          "reachability:UNREACHABLE_TARGET:objects.targets[1]",
+          "reachability:UNREACHABLE_TARGET:objects.targets[2]",
+          "reachability:UNREACHABLE_TARGET:objects.targets[3]",
+          "reachability:UNREACHABLE_TARGET:objects.targets[4]",
+          "reachability:UNREACHABLE_TARGET:objects.targets[5]"
+        ],
+        "errors": [
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_GOAL",
+            "path": "objects.goal",
+            "message": "goal (19, 19) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[0]",
+            "message": "target (9, 1) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[1]",
+            "message": "target (0, 11) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[2]",
+            "message": "target (9, 19) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[3]",
+            "message": "target (4, 5) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[4]",
+            "message": "target (8, 5) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[5]",
+            "message": "target (13, 15) is unreachable from start (0, 0)"
+          }
+        ]
+      },
+      "response": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"collection_delivery\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 20,\n    \"height\": 20\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      0\n    ]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 120,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 6,\n      \"role\": \"package\",\n      \"ordered\": false\n    },\n    \"goal\": {\n      \"type\": \"delivery_zone\",\n      \"position\": [\n        19,\n        19\n      ]\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"wait\",\n      \"interact\"\n    ]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_target_state\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false\n  },\n  \"reward\": {\n    \"goal_reached\": 80.0,\n    \"target_collected\": 6.0,\n    \"successful_delivery\": 80.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.02,\n    \"hazard_penalty\": -10.0\n  },\n  \"resource\": null,\n  \"termination\": {\n    \"success_condition\": \"all_targets_delivered\",\n    \"max_steps\": 600\n  }\n}",
+      "input_tokens": 697,
+      "output_tokens": 366,
+      "total_tokens": 1063,
+      "latency_seconds": 2.8038
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "72b6b0cb6f8f0c45f0156a37785cc5bf255bb89d37e3f659241663261d76a943",
+      "error_codes_supplied": [
+        "UNREACHABLE_GOAL",
+        "UNREACHABLE_TARGET"
+      ],
+      "failure_ids_supplied": [
+        "reachability:UNREACHABLE_GOAL:objects.goal",
+        "reachability:UNREACHABLE_TARGET:objects.targets[0]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[1]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[2]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[3]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[4]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[5]"
+      ],
+      "fixed_failure_ids": [],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": false,
+        "failure_class": "reachability",
+        "error_codes": [
+          "UNREACHABLE_GOAL",
+          "UNREACHABLE_TARGET"
+        ],
+        "failure_ids": [
+          "reachability:UNREACHABLE_GOAL:objects.goal",
+          "reachability:UNREACHABLE_TARGET:objects.targets[0]",
+          "reachability:UNREACHABLE_TARGET:objects.targets[1]",
+          "reachability:UNREACHABLE_TARGET:objects.targets[2]",
+          "reachability:UNREACHABLE_TARGET:objects.targets[3]",
+          "reachability:UNREACHABLE_TARGET:objects.targets[4]",
+          "reachability:UNREACHABLE_TARGET:objects.targets[5]"
+        ],
+        "errors": [
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_GOAL",
+            "path": "objects.goal",
+            "message": "goal (19, 19) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[0]",
+            "message": "target (9, 1) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[1]",
+            "message": "target (0, 11) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[2]",
+            "message": "target (9, 19) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[3]",
+            "message": "target (4, 5) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[4]",
+            "message": "target (8, 5) is unreachable from start (0, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_TARGET",
+            "path": "objects.targets[5]",
+            "message": "target (13, 15) is unreachable from start (0, 0)"
+          }
+        ]
+      },
+      "response": "{\n  \"action_space\": {\n    \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\", \"interact\"],\n    \"type\": \"discrete\"\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"environment_type\": \"collection_delivery\",\n  \"grid\": {\n    \"height\": 20,\n    \"width\": 20\n  },\n  \"objects\": {\n    \"goal\": {\n      \"position\": [19, 19],\n      \"type\": \"delivery_zone\"\n    },\n    \"obstacles\": {\n      \"count\": 120,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 6,\n      \"ordered\": false,\n      \"role\": \"package\"\n    }\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false,\n    \"include_target_state\": true\n  },\n  \"resource\": null,\n  \"reward\": {\n    \"goal_reached\": 80.0,\n    \"hazard_penalty\": -10.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.02,\n    \"successful_delivery\": 80.0,\n    \"target_collected\": 6.0\n  },\n  \"seed\": 0,\n  \"termination\": {\n    \"max_steps\": 600,\n    \"success_condition\": \"all_targets_delivered\"\n  },\n  \"version\": \"1.0\"\n}",
+      "input_tokens": 546,
+      "output_tokens": 347,
+      "total_tokens": 893,
+      "latency_seconds": 2.7987
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "72b6b0cb6f8f0c45f0156a37785cc5bf255bb89d37e3f659241663261d76a943",
+      "error_codes_supplied": [
+        "UNREACHABLE_GOAL",
+        "UNREACHABLE_TARGET"
+      ],
+      "failure_ids_supplied": [
+        "reachability:UNREACHABLE_GOAL:objects.goal",
+        "reachability:UNREACHABLE_TARGET:objects.targets[0]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[1]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[2]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[3]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[4]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[5]"
+      ],
+      "fixed_failure_ids": [
+        "reachability:UNREACHABLE_GOAL:objects.goal",
+        "reachability:UNREACHABLE_TARGET:objects.targets[0]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[1]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[2]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[3]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[4]",
+        "reachability:UNREACHABLE_TARGET:objects.targets[5]"
+      ],
+      "introduced_failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.targets.positions"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:objects.targets.positions"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.targets.positions",
+            "message": "Extra inputs are not permitted"
+          }
+        ]
+      },
+      "response": "{\"action_space\":{\"actions\":[\"up\",\"down\",\"left\",\"right\",\"wait\",\"interact\"],\"type\":\"discrete\"},\"agent\":{\"start_mode\":\"fixed\",\"start_position\":[0,0]},\"environment_type\":\"collection_delivery\",\"grid\":{\"height\":20,\"width\":20},\"objects\":{\"goal\":{\"position\":[19,19],\"type\":\"delivery_zone\"},\"obstacles\":{\"count\":120,\"hazard\":false},\"targets\":{\"count\":6,\"ordered\":false,\"role\":\"package\",\"positions\":[[9,1],[0,11],[9,19],[4,5],[8,5],[13,15]]}},\"observation\":{\"encoding\":\"vector\",\"include_agent_position\":true,\"include_goal_position\":true,\"include_resource_level\":false,\"include_target_state\":true},\"resource\":null,\"reward\":{\"goal_reached\":80.0,\"hazard_penalty\":-10.0,\"invalid_move\":-1.0,\"step_cost\":-0.02,\"successful_delivery\":80.0,\"target_collected\":6.0},\"seed\":0,\"termination\":{\"max_steps\":600,\"success_condition\":\"all_targets_delivered\"},\"version\":\"1.0\"}",
+      "input_tokens": 546,
+      "output_tokens": 243,
+      "total_tokens": 789,
+      "latency_seconds": 2.385
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait",
+        "interact"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "environment_type": "collection_delivery",
+    "grid": {
+      "height": 20,
+      "width": 20
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          19,
+          19
+        ],
+        "type": "delivery_zone"
+      },
+      "obstacles": {
+        "count": 120,
+        "hazard": false
+      },
+      "targets": {
+        "count": 6,
+        "ordered": false,
+        "role": "package",
+        "positions": [
+          [
+            9,
+            1
+          ],
+          [
+            0,
+            11
+          ],
+          [
+            9,
+            19
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            8,
+            5
+          ],
+          [
+            13,
+            15
+          ]
+        ]
+      }
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_goal_position": true,
+      "include_resource_level": false,
+      "include_target_state": true
+    },
+    "resource": null,
+    "reward": {
+      "goal_reached": 80.0,
+      "hazard_penalty": -10.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.02,
+      "successful_delivery": 80.0,
+      "target_collected": 6.0
+    },
+    "seed": 0,
+    "termination": {
+      "max_steps": 600,
+      "success_condition": "all_targets_delivered"
+    },
+    "version": "1.0"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "c020f3329e36b8372ef1948f1527f768f83052a752375942f7cb6e7cf2398ddf",
+  "source_record_sha256": "8e9a08599f2295865a073be7df7e985160466f9faae00cf08179e78d976d9b88",
+  "task_id": "CD-A-005",
+  "family": "collection_delivery",
+  "difficulty_tier": "A",
+  "model": "google/gemini-3-flash-preview",
+  "failure_class_before_repair": "none",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    },
+    "one_repair": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    },
+    "up_to_three_repairs": {
+      "error_codes": [],
+      "errors": [],
+      "failure_class": "none",
+      "failure_ids": [],
+      "passed": true
+    }
+  },
+  "attempts": [],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "interact"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "environment_type": "collection_delivery",
+    "grid": {
+      "height": 5,
+      "width": 5
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          4,
+          4
+        ],
+        "type": "delivery_zone"
+      },
+      "targets": {
+        "count": 1,
+        "ordered": false,
+        "role": "package"
+      }
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_goal_position": true,
+      "include_resource_level": false,
+      "include_target_state": true
+    },
+    "resource": null,
+    "reward": {
+      "goal_reached": 0.0,
+      "hazard_penalty": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.1,
+      "successful_delivery": 25.0,
+      "target_collected": 5.0
+    },
+    "seed": 0,
+    "termination": {
+      "max_steps": 50,
+      "success_condition": "all_targets_delivered"
+    },
+    "version": "1.0"
+  }
+}

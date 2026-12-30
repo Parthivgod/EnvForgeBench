@@ -1,0 +1,50 @@
+{
+  "version": "1.0",
+  "environment_type": "grid_navigation",
+  "seed": 28,
+  "grid": {
+    "width": 7,
+    "height": 7
+  },
+  "agent": {
+    "start_mode": "fixed",
+    "start_position": [
+      0,
+      0
+    ]
+  },
+  "objects": {
+    "obstacles": {
+      "count": 15
+    },
+    "goal": {
+      "type": "single_target",
+      "position": [
+        6,
+        6
+      ]
+    }
+  },
+  "action_space": {
+    "type": "discrete",
+    "actions": [
+      "up",
+      "down",
+      "left",
+      "right"
+    ]
+  },
+  "observation": {
+    "encoding": "vector",
+    "include_agent_position": true,
+    "include_goal_position": true
+  },
+  "reward": {
+    "step_cost": -0.1,
+    "goal_reached": 10
+  },
+  "termination": {
+    "success_condition": "goal_reached",
+    "max_steps": 20
+  }
+}

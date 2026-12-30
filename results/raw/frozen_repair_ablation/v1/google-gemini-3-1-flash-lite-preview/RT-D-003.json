@@ -1,0 +1,139 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "760d0e53b9d0e3c241e7addbe428eac517ff81dee57eadb97434ad3691032b03",
+  "source_record_sha256": "a92d3f72e613c5cad1a6b988081e3f9ff684386dc683f87d883aea4cb04431ea",
+  "task_id": "RT-D-003",
+  "family": "resource_task",
+  "difficulty_tier": "D",
+  "model": "google/gemini-3.1-flash-lite-preview",
+  "failure_class_before_repair": "reachability",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "errors": [
+        {
+          "code": "INFEASIBLE_RESOURCE_BUDGET",
+          "message": "no path to the goal stays within the configured resource budget (including recharge cells)",
+          "path": "resource",
+          "stage": "reachability"
+        }
+      ],
+      "failure_class": "reachability",
+      "failure_ids": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": true,
+      "failure_class": "none",
+      "error_codes": [],
+      "failure_ids": [],
+      "errors": []
+    },
+    "up_to_three_repairs": {
+      "passed": true,
+      "failure_class": "none",
+      "error_codes": [],
+      "failure_ids": [],
+      "errors": []
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "8fdbb7ab7840b65848161e209e816534967afb5fd754a9c899b705d388d9b576",
+      "error_codes_supplied": [
+        "INFEASIBLE_RESOURCE_BUDGET"
+      ],
+      "failure_ids_supplied": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "fixed_failure_ids": [
+        "reachability:INFEASIBLE_RESOURCE_BUDGET:resource"
+      ],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": true,
+        "failure_class": "none",
+        "error_codes": [],
+        "failure_ids": [],
+        "errors": []
+      },
+      "response": "{\"version\": \"1.0\", \"environment_type\": \"resource_task\", \"seed\": 0, \"grid\": {\"width\": 6, \"height\": 6}, \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]}, \"objects\": {\"obstacles\": {\"count\": 2, \"hazard\": false}, \"goal\": {\"type\": \"single_target\", \"position\": [5, 5]}}, \"action_space\": {\"type\": \"discrete\", \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\"]}, \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true, \"include_target_state\": true, \"include_goal_position\": true, \"include_resource_level\": true}, \"reward\": {\"goal_reached\": 25.0, \"target_collected\": 0.0, \"successful_delivery\": 0.0, \"invalid_move\": -1.0, \"step_cost\": -0.05, \"hazard_penalty\": -5.0}, \"resource\": {\"type\": \"battery\", \"initial_level\": 15, \"cost_per_move\": 1, \"recharge_cells\": 1, \"exhausted_penalty\": 0.0}, \"termination\": {\"success_condition\": \"goal_reached\", \"max_steps\": 100}}",
+      "input_tokens": 449,
+      "output_tokens": 309,
+      "total_tokens": 758,
+      "latency_seconds": 1.6611
+    }
+  ],
+  "successful_repair_attempt": 1,
+  "final_dsl": {
+    "version": "1.0",
+    "environment_type": "resource_task",
+    "seed": 0,
+    "grid": {
+      "width": 6,
+      "height": 6
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "objects": {
+      "obstacles": {
+        "count": 2,
+        "hazard": false
+      },
+      "goal": {
+        "type": "single_target",
+        "position": [
+          5,
+          5
+        ]
+      }
+    },
+    "action_space": {
+      "type": "discrete",
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait"
+      ]
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_target_state": true,
+      "include_goal_position": true,
+      "include_resource_level": true
+    },
+    "reward": {
+      "goal_reached": 25.0,
+      "target_collected": 0.0,
+      "successful_delivery": 0.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "hazard_penalty": -5.0
+    },
+    "resource": {
+      "type": "battery",
+      "initial_level": 15,
+      "cost_per_move": 1,
+      "recharge_cells": 1,
+      "exhausted_penalty": 0.0
+    },
+    "termination": {
+      "success_condition": "goal_reached",
+      "max_steps": 100
+    }
+  }
+}

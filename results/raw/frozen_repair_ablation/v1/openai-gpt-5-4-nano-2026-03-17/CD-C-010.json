@@ -1,0 +1,252 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "e3051c8886486a3f19102153b0b2f665f8cb2bec2f5fc22a205c29f9b78e737b",
+  "source_record_sha256": "c8385ebd651edba3dd0882bcb48f5b83dea614fb83a958a3a4924aa86e180c7f",
+  "task_id": "CD-C-010",
+  "family": "collection_delivery",
+  "difficulty_tier": "C",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "failure_class_before_repair": "schema",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "errors": [
+        {
+          "code": "FAMILY_INCONSISTENT",
+          "message": "Value error, resource_task does not support the 'interact' action",
+          "path": "$",
+          "stage": "schema"
+        }
+      ],
+      "failure_class": "schema",
+      "failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "FAMILY_INCONSISTENT",
+          "path": "$",
+          "message": "Value error, resource_task requires a single_target goal"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "FORBIDDEN_FIELD"
+      ],
+      "failure_ids": [
+        "schema:FORBIDDEN_FIELD:single_target_goal"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "FORBIDDEN_FIELD",
+          "path": "single_target_goal",
+          "message": "Extra inputs are not permitted"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "2c9afbe50f6b4217600c7924f27839bbd5331f7b67ecec3a796a2aaaa6c2d887",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FAMILY_INCONSISTENT"
+        ],
+        "failure_ids": [
+          "schema:FAMILY_INCONSISTENT:$"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, resource_task requires a single_target goal"
+          }
+        ]
+      },
+      "response": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"resource_task\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 8,\n    \"height\": 8\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      7\n    ]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 6,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 3,\n      \"role\": \"package\",\n      \"ordered\": false\n    },\n    \"goal\": {\n      \"type\": \"delivery_zone\",\n      \"position\": [\n        7,\n        0\n      ]\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"wait\"\n    ]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_target_state\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false\n  },\n  \"reward\": {\n    \"goal_reached\": 30.0,\n    \"target_collected\": 5.0,\n    \"successful_delivery\": 30.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.05,\n    \"hazard_penalty\": -10.0\n  },\n  \"resource\": {\n    \"type\": \"battery\",\n    \"initial_level\": 30,\n    \"cost_per_move\": 1,\n    \"recharge_cells\": 1,\n    \"exhausted_penalty\": -20.0\n  },\n  \"termination\": {\n    \"success_condition\": \"all_targets_delivered\",\n    \"max_steps\": 200\n  }\n}",
+      "input_tokens": 555,
+      "output_tokens": 408,
+      "total_tokens": 963,
+      "latency_seconds": 3.0707
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "1b97f5ad363d53150241032130a612e2adc0f329bc7004eedf0b60ef8fa5b2c1",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FAMILY_INCONSISTENT"
+        ],
+        "failure_ids": [
+          "schema:FAMILY_INCONSISTENT:$"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, resource_task requires a single_target goal"
+          }
+        ]
+      },
+      "response": "{\"action_space\":{\"actions\":[\"up\",\"down\",\"left\",\"right\",\"wait\"],\"type\":\"discrete\"},\"agent\":{\"start_mode\":\"fixed\",\"start_position\":[0,7]},\"environment_type\":\"resource_task\",\"grid\":{\"height\":8,\"width\":8},\"objects\":{\"goal\":{\"position\":[7,0],\"type\":\"delivery_zone\"},\"obstacles\":{\"count\":6,\"hazard\":false},\"targets\":{\"count\":3,\"ordered\":false,\"role\":\"package\"}},\"observation\":{\"encoding\":\"vector\",\"include_agent_position\":true,\"include_goal_position\":true,\"include_resource_level\":false,\"include_target_state\":true},\"resource\":{\"cost_per_move\":1,\"exhausted_penalty\":-20.0,\"initial_level\":30,\"recharge_cells\":1,\"type\":\"battery\"},\"reward\":{\"goal_reached\":30.0,\"hazard_penalty\":-10.0,\"invalid_move\":-1.0,\"step_cost\":-0.05,\"successful_delivery\":30.0,\"target_collected\":5.0},\"seed\":0,\"termination\":{\"max_steps\":200,\"success_condition\":\"all_targets_delivered\"},\"version\":\"1.0\"}",
+      "input_tokens": 381,
+      "output_tokens": 243,
+      "total_tokens": 624,
+      "latency_seconds": 2.0578
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "1b97f5ad363d53150241032130a612e2adc0f329bc7004eedf0b60ef8fa5b2c1",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "introduced_failure_ids": [
+        "schema:FORBIDDEN_FIELD:single_target_goal"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:single_target_goal"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "single_target_goal",
+            "message": "Extra inputs are not permitted"
+          }
+        ]
+      },
+      "response": "{\"action_space\":{\"actions\":[\"up\",\"down\",\"left\",\"right\",\"wait\"],\"type\":\"discrete\"},\"agent\":{\"start_mode\":\"fixed\",\"start_position\":[0,7]},\"environment_type\":\"resource_task\",\"grid\":{\"height\":8,\"width\":8},\"objects\":{\"goal\":{\"position\":[7,0],\"type\":\"delivery_zone\"},\"obstacles\":{\"count\":6,\"hazard\":false},\"targets\":{\"count\":3,\"ordered\":false,\"role\":\"package\"}},\"observation\":{\"encoding\":\"vector\",\"include_agent_position\":true,\"include_goal_position\":true,\"include_resource_level\":false,\"include_target_state\":true},\"resource\":{\"cost_per_move\":1,\"exhausted_penalty\":-20.0,\"initial_level\":30,\"recharge_cells\":1,\"type\":\"battery\"},\"reward\":{\"goal_reached\":30.0,\"hazard_penalty\":-10.0,\"invalid_move\":-1.0,\"step_cost\":-0.05,\"successful_delivery\":30.0,\"target_collected\":5.0},\"seed\":0,\"termination\":{\"max_steps\":200,\"success_condition\":\"all_targets_delivered\"},\"version\":\"1.0\",\"single_target_goal\":{\"type\":\"all_targets_delivered\"}}",
+      "input_tokens": 381,
+      "output_tokens": 254,
+      "total_tokens": 635,
+      "latency_seconds": 2.5032
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        7
+      ]
+    },
+    "environment_type": "resource_task",
+    "grid": {
+      "height": 8,
+      "width": 8
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          7,
+          0
+        ],
+        "type": "delivery_zone"
+      },
+      "obstacles": {
+        "count": 6,
+        "hazard": false
+      },
+      "targets": {
+        "count": 3,
+        "ordered": false,
+        "role": "package"
+      }
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_goal_position": true,
+      "include_resource_level": false,
+      "include_target_state": true
+    },
+    "resource": {
+      "cost_per_move": 1,
+      "exhausted_penalty": -20.0,
+      "initial_level": 30,
+      "recharge_cells": 1,
+      "type": "battery"
+    },
+    "reward": {
+      "goal_reached": 30.0,
+      "hazard_penalty": -10.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "successful_delivery": 30.0,
+      "target_collected": 5.0
+    },
+    "seed": 0,
+    "termination": {
+      "max_steps": 200,
+      "success_condition": "all_targets_delivered"
+    },
+    "version": "1.0",
+    "single_target_goal": {
+      "type": "all_targets_delivered"
+    }
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "84d653aa2c1e23ade020ce88010173944a932d4b52b542581b8bde8629d3470f",
+  "source_record_sha256": "3d8cc82e2dcbbb04d39eaccd7b5c5b9cbfd53d204dfbfa6d517e045c5a037ca0",
+  "task_id": "GN-C-004",
+  "family": "grid_navigation",
+  "difficulty_tier": "C",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "failure_class_before_repair": "schema",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "FORBIDDEN_FIELD",
+        "INVALID_VALUE"
+      ],
+      "errors": [
+        {
+          "code": "INVALID_VALUE",
+          "message": "Input should be greater than or equal to 1",
+          "path": "objects.targets.count",
+          "stage": "schema"
+        },
+        {
+          "code": "FORBIDDEN_FIELD",
+          "message": "Extra inputs are not permitted",
+          "path": "objects.hazards",
+          "stage": "schema"
+        }
+      ],
+      "failure_class": "schema",
+      "failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.hazards",
+        "schema:INVALID_VALUE:objects.targets.count"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "FAMILY_INCONSISTENT",
+          "path": "$",
+          "message": "Value error, grid_navigation does not support the 'interact' action"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "FORBIDDEN_FIELD"
+      ],
+      "failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.hazards"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "FORBIDDEN_FIELD",
+          "path": "objects.hazards",
+          "message": "Extra inputs are not permitted"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "552ea4df0e4009fe10427ce7506c05a810c30f685b0bf7ff9aaa736cdd1a9756",
+      "error_codes_supplied": [
+        "FORBIDDEN_FIELD",
+        "INVALID_VALUE"
+      ],
+      "failure_ids_supplied": [
+        "schema:FORBIDDEN_FIELD:objects.hazards",
+        "schema:INVALID_VALUE:objects.targets.count"
+      ],
+      "fixed_failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.hazards",
+        "schema:INVALID_VALUE:objects.targets.count"
+      ],
+      "introduced_failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FAMILY_INCONSISTENT"
+        ],
+        "failure_ids": [
+          "schema:FAMILY_INCONSISTENT:$"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FAMILY_INCONSISTENT",
+            "path": "$",
+            "message": "Value error, grid_navigation does not support the 'interact' action"
+          }
+        ]
+      },
+      "response": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"grid_navigation\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 8,\n    \"height\": 8\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      0\n    ]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 6,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 1,\n      \"role\": \"package\",\n      \"ordered\": false\n    },\n    \"goal\": {\n      \"type\": \"single_target\",\n      \"position\": [\n        7,\n        7\n      ]\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"wait\",\n      \"interact\"\n    ]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_target_state\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false\n  },\n  \"reward\": {\n    \"goal_reached\": 10.0,\n    \"target_collected\": 0.0,\n    \"successful_delivery\": 0.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.05,\n    \"hazard_penalty\": -12.0\n  },\n  \"resource\": null,\n  \"termination\": {\n    \"success_condition\": \"goal_reached\",\n    \"max_steps\": 120\n  }\n}",
+      "input_tokens": 539,
+      "output_tokens": 365,
+      "total_tokens": 904,
+      "latency_seconds": 2.8038
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "04e7b164adc442563df4ca20ffd31b6f1bb9f221fe2aafe7d90f6a9ebc011eba",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "introduced_failure_ids": [
+        "execution:GYM_CHECKER_FAILED:env",
+        "execution:RESET_FAILED:reset"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "execution",
+        "error_codes": [
+          "GYM_CHECKER_FAILED",
+          "RESET_FAILED"
+        ],
+        "failure_ids": [
+          "execution:GYM_CHECKER_FAILED:env",
+          "execution:RESET_FAILED:reset"
+        ],
+        "errors": [
+          {
+            "stage": "execution",
+            "code": "GYM_CHECKER_FAILED",
+            "path": "env",
+            "message": "gymnasium check_env raised AssertionError: "
+          },
+          {
+            "stage": "execution",
+            "code": "RESET_FAILED",
+            "path": "reset",
+            "message": "AssertionError: "
+          }
+        ]
+      },
+      "response": "{\n  \"action_space\": {\n    \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\"],\n    \"type\": \"discrete\"\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 0]\n  },\n  \"environment_type\": \"grid_navigation\",\n  \"grid\": {\n    \"height\": 8,\n    \"width\": 8\n  },\n  \"objects\": {\n    \"goal\": {\n      \"position\": [7, 7],\n      \"type\": \"single_target\"\n    },\n    \"obstacles\": {\n      \"count\": 6,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 1,\n      \"ordered\": false,\n      \"role\": \"package\"\n    }\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false,\n    \"include_target_state\": true\n  },\n  \"resource\": null,\n  \"reward\": {\n    \"goal_reached\": 10.0,\n    \"hazard_penalty\": -12.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.05,\n    \"successful_delivery\": 0.0,\n    \"target_collected\": 0.0\n  },\n  \"seed\": 0,\n  \"termination\": {\n    \"max_steps\": 120,\n    \"success_condition\": \"goal_reached\"\n  },\n  \"version\": \"1.0\"\n}",
+      "input_tokens": 352,
+      "output_tokens": 342,
+      "total_tokens": 694,
+      "latency_seconds": 2.9662
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "d1ef44eab9715dfc4fd5e8d2882f48d643b325063cb7cf6412de2b557101f1ed",
+      "error_codes_supplied": [
+        "GYM_CHECKER_FAILED",
+        "RESET_FAILED"
+      ],
+      "failure_ids_supplied": [
+        "execution:GYM_CHECKER_FAILED:env",
+        "execution:RESET_FAILED:reset"
+      ],
+      "fixed_failure_ids": [
+        "execution:GYM_CHECKER_FAILED:env",
+        "execution:RESET_FAILED:reset"
+      ],
+      "introduced_failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects.hazards"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:objects.hazards"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects.hazards",
+            "message": "Extra inputs are not permitted"
+          }
+        ]
+      },
+      "response": "{\"action_space\":{\"actions\":[\"up\",\"down\",\"left\",\"right\",\"wait\"],\"type\":\"discrete\"},\"agent\":{\"start_mode\":\"fixed\",\"start_position\":[0,0]},\"environment_type\":\"grid_navigation\",\"grid\":{\"height\":8,\"width\":8},\"objects\":{\"goal\":{\"position\":[7,7],\"type\":\"single_target\"},\"obstacles\":{\"count\":6,\"hazard\":false},\"hazards\":{\"count\":3},\"targets\":{\"count\":1,\"ordered\":false,\"role\":\"package\"}},\"observation\":{\"encoding\":\"vector\",\"include_agent_position\":true,\"include_goal_position\":true,\"include_resource_level\":false,\"include_target_state\":true},\"resource\":null,\"reward\":{\"goal_reached\":10.0,\"hazard_penalty\":-12.0,\"invalid_move\":-1.0,\"step_cost\":-0.05,\"successful_delivery\":0.0,\"target_collected\":0.0},\"seed\":0,\"termination\":{\"max_steps\":120,\"success_condition\":\"goal_reached\"},\"version\":\"1.0\"}",
+      "input_tokens": 355,
+      "output_tokens": 218,
+      "total_tokens": 573,
+      "latency_seconds": 1.8634
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        0
+      ]
+    },
+    "environment_type": "grid_navigation",
+    "grid": {
+      "height": 8,
+      "width": 8
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          7,
+          7
+        ],
+        "type": "single_target"
+      },
+      "obstacles": {
+        "count": 6,
+        "hazard": false
+      },
+      "hazards": {
+        "count": 3
+      },
+      "targets": {
+        "count": 1,
+        "ordered": false,
+        "role": "package"
+      }
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_goal_position": true,
+      "include_resource_level": false,
+      "include_target_state": true
+    },
+    "resource": null,
+    "reward": {
+      "goal_reached": 10.0,
+      "hazard_penalty": -12.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "successful_delivery": 0.0,
+      "target_collected": 0.0
+    },
+    "seed": 0,
+    "termination": {
+      "max_steps": 120,
+      "success_condition": "goal_reached"
+    },
+    "version": "1.0"
+  }
+}

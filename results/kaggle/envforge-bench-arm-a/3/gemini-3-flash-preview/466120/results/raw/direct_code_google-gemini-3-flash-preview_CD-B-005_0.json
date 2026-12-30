@@ -1,0 +1,67 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-B-005",
+  "family": "collection_delivery",
+  "difficulty_tier": "B",
+  "method": "direct_code",
+  "model": "google/gemini-3-flash-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 15.87
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = 8\n        self.height = 8\n        # Actions: 0: Up, 1: Down, 2: Left, 3: Right, 4: Interact\n        self.action_space = spaces.Discrete(5)\n        # Observation: [agent_x, agent_y, item1_x, item1_y, s1, item2_x, item2_y, s2, item3_x, item3_y, s3, goal_x, goal_y]\n        # Status (s): 0: Floor, 1: Carried, 2: Delivered\n        self.observation_space = spaces.Box(0.0, 8.0, shape=(13,), dtype=np.float64)\n        \n        self.start_pos = (0, 0)\n        self.goal_pos = (7, 7)\n        self.item_locs = [(0, 7), (7, 0), (3, 4)]\n        self.obstacles = {(2, 1), (1, 2), (5, 6), (6, 5)}\n        self.max_steps = 200\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._agent_pos = list(self.start_pos)\n        self._item_statuses = [0, 0, 0]  # 0: Floor, 1: Carried, 2: Delivered\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        reward = -0.1  # Efficiency penalty\n        terminated = False\n        action = int(action)\n\n        if action < 4:\n            # Move agent\n            dx, dy = self._moves[action]\n            nx, ny = self._agent_pos[0] + dx, self._agent_pos[1] + dy\n            if 0 <= nx < self.width and 0 <= ny < self.height and (nx, ny) not in self.obstacles:\n                self._agent_pos = [nx, ny]\n            else:\n                reward -= 0.5  # Collision penalty\n        elif action == 4:\n            # Interact: Pickup or Deliver\n            curr_pos = tuple(self._agent_pos)\n            \n            # Try Pickup\n            for i in range(len(self.item_locs)):\n                if curr_pos == self.item_locs[i] and self._item_statuses[i] == 0:\n                    self._item_statuses[i] = 1\n                    reward += 2.0  # Pickup reward\n            \n            # Try Delivery\n            if curr_pos == self.goal_pos:\n                delivered_count = 0\n                for i in range(len(self._item_statuses)):\n                    if self._item_statuses[i] == 1:\n                        self._item_statuses[i] = 2\n                        reward += 10.0  # Delivery reward (outweighs pickup)\n                    if self._item_statuses[i] == 2:\n                        delivered_count += 1\n                \n                # Check for total task completion\n                if delivered_count == len(self.item_locs):\n                    terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n        \n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        obs = [float(self._agent_pos[0]), float(self._agent_pos[1])]\n        for i in range(len(self.item_locs)):\n            obs.extend([\n                float(self.item_locs[i][0]),\n                float(self.item_locs[i][1]),\n                float(self._item_statuses[i])\n            ])\n        obs.extend([float(self.goal_pos[0]), float(self.goal_pos[1])])\n        return np.array(obs, dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 5,
+    "obs_shape": [
+      13
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

@@ -1,0 +1,63 @@
+{
+  "experiment_version": "1.0",
+  "source_record": "results\\kaggle\\envforge-bench-arm-a\\3\\gpt-5.4-nano-2026-03-17\\466139\\results\\raw\\direct_code_openai-gpt-5-4-nano-2026-03-17_GN-D-006_0.json",
+  "source_record_sha256": "69e032bd8da1122d0a9ab794e64508fc0278005358019a00a4ebfb2be0b278f8",
+  "environment_sha256": "25f6de2a2de8312e27194741b76e750fc436bc98681080475418bbed3d891019",
+  "task_id": "GN-D-006",
+  "family": "grid_navigation",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "rl_seed": 4,
+  "timesteps": 8000,
+  "ppo_device": "cpu",
+  "reused_original_seed_zero": false,
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "metrics": {
+    "algorithm": "PPO",
+    "timesteps": 8000,
+    "baseline_return": -0.840999999999999,
+    "trained_return": 5.76,
+    "baseline_success_rate": 0.3,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 47.5,
+    "trained_episode_length": 8.0,
+    "return_improvement": 6.600999999999999,
+    "success_improvement": 0.7,
+    "learning_curve": [
+      {
+        "timestep": 1600.0,
+        "mean_return": -5.1800000000000015,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 3200.0,
+        "mean_return": 5.76,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 4800.0,
+        "mean_return": 5.76,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 6400.0,
+        "mean_return": 5.76,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 8000.0,
+        "mean_return": 5.76,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": true,
+    "learnability_reason": "measurable learning under the fixed budget (smoke test)",
+    "exploit_suspected": false
+  }
+}

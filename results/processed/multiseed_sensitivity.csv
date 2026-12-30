@@ -1,0 +1,26 @@
+task_id,arm,model,n_seeds,seeds,learnable_count,learnable_rate,seed_sensitive
+CD-A-001,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,3,1.0,False
+CD-A-005,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,3,1.0,False
+CD-A-009,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,3,1.0,False
+CD-B-003,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+CD-B-007,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+CD-C-001,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+CD-C-005,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+CD-C-009,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+CD-D-003,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+CD-D-007,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+GN-A-001,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,3,1.0,False
+GN-A-005,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,3,1.0,False
+GN-A-009,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,3,1.0,False
+GN-B-003,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,3,1.0,False
+GN-B-007,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,2,0.6667,True
+GN-C-001,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,1,0.3333,True
+GN-C-005,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+GN-D-007,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,2,0.6667,True
+RT-A-001,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+RT-B-003,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,1,0.3333,True
+RT-B-007,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+RT-C-001,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+RT-C-005,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+RT-D-003,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,0,0.0,False
+RT-D-007,Structured DSL,anthropic/claude-sonnet-5@default,3,0;1;2,3,1.0,False

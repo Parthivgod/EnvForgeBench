@@ -1,0 +1,245 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "7a6f3a93b1576a15cc27d1794afe62e2cb9f9d9535b01be2ce5616c23f90a469",
+  "source_record_sha256": "058749f53c53d81ea4956420d7bbdfa632aa7820308d81d4dedc975ca7aae4a3",
+  "task_id": "GN-B-004",
+  "family": "grid_navigation",
+  "difficulty_tier": "B",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "failure_class_before_repair": "schema",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "errors": [
+        {
+          "code": "FAMILY_INCONSISTENT",
+          "message": "Value error, grid_navigation does not support the 'interact' action",
+          "path": "$",
+          "stage": "schema"
+        }
+      ],
+      "failure_class": "schema",
+      "failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "reachability",
+      "error_codes": [
+        "UNREACHABLE_GOAL"
+      ],
+      "failure_ids": [
+        "reachability:UNREACHABLE_GOAL:objects.goal"
+      ],
+      "errors": [
+        {
+          "stage": "reachability",
+          "code": "UNREACHABLE_GOAL",
+          "path": "objects.goal",
+          "message": "goal (14, 7) is unreachable from start (0, 7)"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "schema",
+      "error_codes": [
+        "FORBIDDEN_FIELD"
+      ],
+      "failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects_obstacles_reachability_fix"
+      ],
+      "errors": [
+        {
+          "stage": "schema",
+          "code": "FORBIDDEN_FIELD",
+          "path": "objects_obstacles_reachability_fix",
+          "message": "Extra inputs are not permitted"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "3c1daab0a6b569de8e63a3d917404b1051b37b738693aeea8559ab73febf5522",
+      "error_codes_supplied": [
+        "FAMILY_INCONSISTENT"
+      ],
+      "failure_ids_supplied": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "fixed_failure_ids": [
+        "schema:FAMILY_INCONSISTENT:$"
+      ],
+      "introduced_failure_ids": [
+        "reachability:UNREACHABLE_GOAL:objects.goal"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "reachability",
+        "error_codes": [
+          "UNREACHABLE_GOAL"
+        ],
+        "failure_ids": [
+          "reachability:UNREACHABLE_GOAL:objects.goal"
+        ],
+        "errors": [
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_GOAL",
+            "path": "objects.goal",
+            "message": "goal (14, 7) is unreachable from start (0, 7)"
+          }
+        ]
+      },
+      "response": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"grid_navigation\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 15,\n    \"height\": 15\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      0,\n      7\n    ]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 25,\n      \"hazard\": false\n    },\n    \"goal\": {\n      \"type\": \"single_target\",\n      \"position\": [\n        14,\n        7\n      ]\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"wait\"\n    ]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_target_state\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false\n  },\n  \"reward\": {\n    \"goal_reached\": 10.0,\n    \"target_collected\": 0.0,\n    \"successful_delivery\": 0.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.05,\n    \"hazard_penalty\": -10.0\n  },\n  \"resource\": null,\n  \"termination\": {\n    \"success_condition\": \"goal_reached\",\n    \"max_steps\": 200\n  }\n}",
+      "input_tokens": 461,
+      "output_tokens": 333,
+      "total_tokens": 794,
+      "latency_seconds": 3.1138
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "9bff40beabe9b69908bc107ebbef86d3bd1d11f6491a8e34be91c1ab49f8fb35",
+      "error_codes_supplied": [
+        "UNREACHABLE_GOAL"
+      ],
+      "failure_ids_supplied": [
+        "reachability:UNREACHABLE_GOAL:objects.goal"
+      ],
+      "fixed_failure_ids": [],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": false,
+        "failure_class": "reachability",
+        "error_codes": [
+          "UNREACHABLE_GOAL"
+        ],
+        "failure_ids": [
+          "reachability:UNREACHABLE_GOAL:objects.goal"
+        ],
+        "errors": [
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_GOAL",
+            "path": "objects.goal",
+            "message": "goal (14, 7) is unreachable from start (0, 7)"
+          }
+        ]
+      },
+      "response": "{\"action_space\":{\"actions\":[\"up\",\"down\",\"left\",\"right\",\"wait\"],\"type\":\"discrete\"},\"agent\":{\"start_mode\":\"fixed\",\"start_position\":[0,7]},\"environment_type\":\"grid_navigation\",\"grid\":{\"height\":15,\"width\":15},\"objects\":{\"goal\":{\"position\":[14,7],\"type\":\"single_target\"},\"obstacles\":{\"count\":25,\"hazard\":false}},\"observation\":{\"encoding\":\"vector\",\"include_agent_position\":true,\"include_goal_position\":true,\"include_resource_level\":false,\"include_target_state\":true},\"resource\":null,\"reward\":{\"goal_reached\":10.0,\"hazard_penalty\":-10.0,\"invalid_move\":-1.0,\"step_cost\":-0.05,\"successful_delivery\":0.0,\"target_collected\":0.0},\"seed\":0,\"termination\":{\"max_steps\":200,\"success_condition\":\"goal_reached\"},\"version\":\"1.0\"}",
+      "input_tokens": 325,
+      "output_tokens": 197,
+      "total_tokens": 522,
+      "latency_seconds": 1.7526
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "9bff40beabe9b69908bc107ebbef86d3bd1d11f6491a8e34be91c1ab49f8fb35",
+      "error_codes_supplied": [
+        "UNREACHABLE_GOAL"
+      ],
+      "failure_ids_supplied": [
+        "reachability:UNREACHABLE_GOAL:objects.goal"
+      ],
+      "fixed_failure_ids": [
+        "reachability:UNREACHABLE_GOAL:objects.goal"
+      ],
+      "introduced_failure_ids": [
+        "schema:FORBIDDEN_FIELD:objects_obstacles_reachability_fix"
+      ],
+      "outcome": {
+        "passed": false,
+        "failure_class": "schema",
+        "error_codes": [
+          "FORBIDDEN_FIELD"
+        ],
+        "failure_ids": [
+          "schema:FORBIDDEN_FIELD:objects_obstacles_reachability_fix"
+        ],
+        "errors": [
+          {
+            "stage": "schema",
+            "code": "FORBIDDEN_FIELD",
+            "path": "objects_obstacles_reachability_fix",
+            "message": "Extra inputs are not permitted"
+          }
+        ]
+      },
+      "response": "{\n  \"action_space\": {\n    \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\"],\n    \"type\": \"discrete\"\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [0, 7]\n  },\n  \"environment_type\": \"grid_navigation\",\n  \"grid\": {\n    \"height\": 15,\n    \"width\": 15\n  },\n  \"objects\": {\n    \"goal\": {\n      \"position\": [14, 7],\n      \"type\": \"single_target\"\n    },\n    \"obstacles\": {\n      \"count\": 25,\n      \"hazard\": false\n    }\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false,\n    \"include_target_state\": true\n  },\n  \"resource\": null,\n  \"reward\": {\n    \"goal_reached\": 10.0,\n    \"hazard_penalty\": -10.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.05,\n    \"successful_delivery\": 0.0,\n    \"target_collected\": 0.0\n  },\n  \"seed\": 0,\n  \"termination\": {\n    \"max_steps\": 200,\n    \"success_condition\": \"goal_reached\"\n  },\n  \"version\": \"1.0\",\n  \"objects_obstacles_reachability_fix\": {\n    \"ensure_goal_reachable\": true\n  }\n}",
+      "input_tokens": 325,
+      "output_tokens": 337,
+      "total_tokens": 662,
+      "latency_seconds": 2.9089
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        0,
+        7
+      ]
+    },
+    "environment_type": "grid_navigation",
+    "grid": {
+      "height": 15,
+      "width": 15
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          14,
+          7
+        ],
+        "type": "single_target"
+      },
+      "obstacles": {
+        "count": 25,
+        "hazard": false
+      }
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_goal_position": true,
+      "include_resource_level": false,
+      "include_target_state": true
+    },
+    "resource": null,
+    "reward": {
+      "goal_reached": 10.0,
+      "hazard_penalty": -10.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "successful_delivery": 0.0,
+      "target_collected": 0.0
+    },
+    "seed": 0,
+    "termination": {
+      "max_steps": 200,
+      "success_condition": "goal_reached"
+    },
+    "version": "1.0",
+    "objects_obstacles_reachability_fix": {
+      "ensure_goal_reachable": true
+    }
+  }
+}

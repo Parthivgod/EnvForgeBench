@@ -1,0 +1,4 @@
+# Source hashes cover exact bytes, including original line endings.
+/results/kaggle/**/results/raw/*.json -text
+/results/raw/five_seed_ppo/**/*.json -text
+/results/raw/frozen_repair_ablation/**/*.json -text

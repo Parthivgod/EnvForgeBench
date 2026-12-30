@@ -1,0 +1,105 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "RT-D-008",
+  "family": "resource_task",
+  "difficulty_tier": "D",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 8000,
+    "baseline_return": -11.989999999999998,
+    "trained_return": -10.799999999999999,
+    "baseline_success_rate": 1.0,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 10.9,
+    "trained_episode_length": 8.0,
+    "return_improvement": 1.1899999999999995,
+    "success_improvement": 0.0,
+    "learning_curve": [
+      {
+        "timestep": 1600.0,
+        "mean_return": -23.400000000000034,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 3200.0,
+        "mean_return": -10.799999999999999,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 4800.0,
+        "mean_return": -10.799999999999999,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 6400.0,
+        "mean_return": -10.799999999999999,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 8000.0,
+        "mean_return": -10.799999999999999,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "success improvement 0.000 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 23.91
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    \"\"\"\n    2D grid with hazards and battery.\n    - Move costs 1 battery (fixed cost) and also step penalty.\n    - Stepping on hazards ends the episode with a large penalty.\n    - There are two qualitatively different routes:\n        * Safe route: longer but avoids hazards (survives battery).\n        * Risky route: shorter but requires stepping into hazards (so it must be\n          used carefully; risky is viable but not safe).\n    \"\"\"\n    def __init__(self):\n        super().__init__()\n        self.w = 7\n        self.h = 7\n\n        # Actions: 0=up,1=right,2=down,3=left\n        self.action_space = spaces.Discrete(4)\n\n        self.start = (0, 3)\n        self.goal = (6, 3)\n\n        # Hazards: stepping on any hazard cell ends episode with penalty.\n        # These create a \"risky shortcut\" across the middle row.\n        self.hazards = {\n            (2, 3), (3, 3), (4, 3)\n        }\n\n        # Walls to shape safe vs risky routing (deterministic)\n        self.walls = {\n            # keep risky direct corridor, but allow detour above/below\n            (2, 2), (3, 2), (4, 2),\n            (2, 4), (3, 4), (4, 4),\n            # add a couple side blocks to force detour to be longer\n            (1, 2), (5, 4)\n        }\n        self.walls.discard(self.start)\n        self.walls.discard(self.goal)\n        self.hazards.discard(self.start)\n        self.hazards.discard(self.goal)\n        self.walls -= set(self.hazards)\n\n        # Battery: tight-ish so safe route is possible, risky is shorter.\n        # With cost_per_move=1, the safe route is ~8 moves while battery=8 is just enough.\n        self.max_battery = 8\n        self.cost_per_move = 1\n\n        self.max_steps = 80\n\n        self.step_penalty = -0.1\n        self.invalid_penalty = -0.2\n        self.hazard_penalty = -12.0\n        self.goal_reward = 10.0\n        self.out_of_battery_penalty = -10.0\n\n        self._moves = ((0, -1), (1, 0), (0, 1), (-1, 0))\n\n        # Observation: (ax, ay, battery, at_goal, on_hazard)\n        low = np.array([0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)\n        high = np.array([6.0, 6.0, float(self.max_battery), 1.0, 1.0], dtype=np.float64)\n        self.observation_space = spaces.Box(low=low, high=high, shape=(5,), dtype=np.float64)\n\n        self._pos = None\n        self._battery = None\n        self._steps = 0\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._battery = int(self.max_battery)\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        action = int(action)\n        reward = float(self.step_penalty)\n        terminated = False\n\n        # If out of battery before acting\n        if self._battery < self.cost_per_move:\n            reward += float(self.out_of_battery_penalty)\n            terminated = True\n        else:\n            dx, dy = self._moves[action]\n            x, y = self._pos\n            nx, ny = x + dx, y + dy\n\n            # movement validation\n            if 0 <= nx < self.w and 0 <= ny < self.h and (nx, ny) not in self.walls:\n                self._pos = (nx, ny)\n                self._battery -= int(self.cost_per_move)\n            else:\n                reward += float(self.invalid_penalty)\n\n            # Hazard termination\n            if (not terminated) and (self._pos in self.hazards):\n                reward += float(self.hazard_penalty)\n                terminated = True\n\n            # Goal success\n            if (not terminated) and (self._pos == self.goal):\n                reward += float(self.goal_reward)\n                terminated = True\n\n            # Battery depletion termination\n            if (not terminated) and (self._battery < self.cost_per_move):\n                reward += float(self.out_of_battery_penalty)\n                terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        ax, ay = self._pos\n        at_goal = 1.0 if self._pos == self.goal else 0.0\n        on_hazard = 1.0 if self._pos in self.hazards else 0.0\n        return np.array([float(ax), float(ay), float(self._battery), at_goal, on_hazard], dtype=np.float64)\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 4,
+    "obs_shape": [
+      5
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

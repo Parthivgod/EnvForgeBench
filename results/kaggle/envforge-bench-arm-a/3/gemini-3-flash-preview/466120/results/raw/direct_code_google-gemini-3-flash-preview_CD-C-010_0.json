@@ -1,0 +1,105 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-C-010",
+  "family": "collection_delivery",
+  "difficulty_tier": "C",
+  "method": "direct_code",
+  "model": "google/gemini-3-flash-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": true,
+    "learnable": false
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "timesteps": 8000,
+    "baseline_return": -26.559999999999995,
+    "trained_return": -13.0,
+    "baseline_success_rate": 1.0,
+    "trained_success_rate": 1.0,
+    "baseline_episode_length": 58.1,
+    "trained_episode_length": 30.0,
+    "return_improvement": 13.559999999999995,
+    "success_improvement": 0.0,
+    "learning_curve": [
+      {
+        "timestep": 1600.0,
+        "mean_return": -114.99999999999962,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 3200.0,
+        "mean_return": -109.99999999999969,
+        "success_rate": 0.0
+      },
+      {
+        "timestep": 4800.0,
+        "mean_return": -13.0,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 6400.0,
+        "mean_return": -13.0,
+        "success_rate": 1.0
+      },
+      {
+        "timestep": 8000.0,
+        "mean_return": -13.0,
+        "success_rate": 1.0
+      }
+    ],
+    "learnable": false,
+    "learnability_reason": "success improvement 0.000 < 0.2",
+    "exploit_suspected": false
+  },
+  "failure_labels": [
+    "F15_UNLEARNABLE_IN_BUDGET"
+  ],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 36.57
+  },
+  "solvable_probe": true,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.width = 8\n        self.height = 8\n        self.max_battery = 30\n        self.max_steps = 200\n\n        # Actions: 0: Up, 1: Down, 2: Left, 3: Right, 4: Interact (Pickup/Deliver)\n        self.action_space = spaces.Discrete(5)\n        # Observation: [x, y, battery, p1_status, p2_status, p3_status, dock_x, dock_y, rech_x, rech_y]\n        # Status: 0=floor, 1=carrying, 2=delivered\n        self.observation_space = spaces.Box(\n            low=0.0, high=max(8.0, self.max_battery), shape=(10,), dtype=np.float64\n        )\n\n        self.start_pos = (0, 0)\n        self.dock_pos = (7, 7)\n        self.recharge_pos = (3, 3)\n        self.package_locs = [(0, 7), (7, 0), (4, 4)]\n        self._moves = ((0, -1), (0, 1), (-1, 0), (1, 0))\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._agent_pos = list(self.start_pos)\n        self._battery = float(self.max_battery)\n        self._package_statuses = [0.0, 0.0, 0.0]  # 0: Floor, 1: Carrying, 2: Delivered\n        self._steps = 0\n        return self._obs(), {}\n\n    def step(self, action):\n        reward = -0.1\n        terminated = False\n        action = int(action)\n\n        if action < 4:\n            # Movement\n            dx, dy = self._moves[action]\n            nx, ny = self._agent_pos[0] + dx, self._agent_pos[1] + dy\n            if 0 <= nx < self.width and 0 <= ny < self.height:\n                self._agent_pos = [nx, ny]\n                self._battery -= 1.0\n                # Recharge check\n                if tuple(self._agent_pos) == self.recharge_pos:\n                    self._battery = float(self.max_battery)\n            else:\n                reward -= 0.5  # Boundary penalty\n        elif action == 4:\n            # Interact\n            curr_pos = tuple(self._agent_pos)\n            # Pickup logic\n            pickup_found = False\n            for i in range(len(self.package_locs)):\n                if curr_pos == self.package_locs[i] and self._package_statuses[i] == 0.0:\n                    self._package_statuses[i] = 1.0\n                    reward += 5.0\n                    pickup_found = True\n            \n            # Delivery logic\n            if curr_pos == self.dock_pos:\n                delivered_count = 0\n                for i in range(len(self._package_statuses)):\n                    if self._package_statuses[i] == 1.0:\n                        self._package_statuses[i] = 2.0\n                        reward += 10.0\n                    if self._package_statuses[i] == 2.0:\n                        delivered_count += 1\n                \n                if delivered_count == 3:\n                    reward += 20.0\n                    terminated = True\n            \n            if not pickup_found and curr_pos != self.dock_pos:\n                reward -= 0.5\n\n        # Battery depletion failure\n        if self._battery <= 0:\n            reward -= 10.0\n            terminated = True\n\n        self._steps += 1\n        truncated = (not terminated) and self._steps >= self.max_steps\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        obs = [\n            float(self._agent_pos[0]),\n            float(self._agent_pos[1]),\n            float(self._battery)\n        ]\n        obs.extend(self._package_statuses)\n        obs.extend([\n            float(self.dock_pos[0]), float(self.dock_pos[1]),\n            float(self.recharge_pos[0]), float(self.recharge_pos[1])\n        ])\n        return np.array(obs, dtype=np.float64)\n\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 5,
+    "obs_shape": [
+      10
+    ]
+  },
+  "exploit_suspected": false,
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

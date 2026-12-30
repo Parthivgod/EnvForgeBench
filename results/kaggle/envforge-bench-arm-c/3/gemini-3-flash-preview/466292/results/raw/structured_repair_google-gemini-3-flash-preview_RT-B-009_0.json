@@ -1,0 +1,39 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "RT-B-009",
+  "family": "resource_task",
+  "difficulty_tier": "B",
+  "method": "structured_repair",
+  "model": "google/gemini-3-flash-preview",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "dsl_version": "1.0",
+  "first_pass": {
+    "schema_valid": false
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": false
+  },
+  "rl": null,
+  "failure_labels": [
+    "F1_SCHEMA_SYNTAX"
+  ],
+  "validator_reports": {},
+  "reward_warnings": [],
+  "constraint_details": [],
+  "goal_distance": null,
+  "error": "no JSON object in response",
+  "timing": {
+    "seconds": 33.39
+  },
+  "generated_raw": "{\"version\": \"1.0\", \"environment_type\": \"resource_task\", \"seed\": 0, \"grid\": {\"width\": 10, \"height\": 10}, \"agent\": {\"start_mode\": \"fixed\", \"start_position\": [0, 0]}, \"objects\": {\"obstacles\": {\"count\": 5, \"hazard\": false}, \"targets\": {\"count\": 2, \"role\": \"waypoint\", \"ordered\": true}, \"goal\": null}, \"action_space\": {\"type\": \"discrete\", \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\"]}, \"observation\": {\"encoding\": \"vector\", \"include_agent_position\": true, \"include_target_state\": true, \"",
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

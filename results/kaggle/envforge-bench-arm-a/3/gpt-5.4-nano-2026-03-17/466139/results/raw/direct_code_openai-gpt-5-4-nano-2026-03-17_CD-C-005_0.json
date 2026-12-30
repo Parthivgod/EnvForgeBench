@@ -1,0 +1,67 @@
+{
+  "benchmark_version": "1.0",
+  "task_id": "CD-C-005",
+  "family": "collection_delivery",
+  "difficulty_tier": "C",
+  "method": "direct_code",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "generation_seed": 0,
+  "prompt_template_version": "1.0",
+  "first_pass": {
+    "schema_valid": true
+  },
+  "repairs": [],
+  "final": {
+    "schema_valid": true,
+    "execution_valid": true,
+    "solvable": false,
+    "learnable": false
+  },
+  "rl": null,
+  "failure_labels": [],
+  "validator_reports": {
+    "execution": {
+      "validator": "execution",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "NO_EPISODE_END_IN_ROLLOUT",
+          "path": "rollout",
+          "message": "no termination or truncation within 100 random steps"
+        }
+      ],
+      "info": {
+        "rollout_steps": 100
+      }
+    }
+  },
+  "reward_warnings": [],
+  "constraint_details": null,
+  "goal_distance": null,
+  "error": null,
+  "timing": {
+    "seconds": 8.32
+  },
+  "solvable_probe": false,
+  "code": "import gymnasium as gym\nimport numpy as np\nfrom gymnasium import spaces\n\n\nclass Env(gym.Env):\n    def __init__(self):\n        super().__init__()\n        self.w = 10\n        self.h = 10\n\n        # Actions: 0=up,1=right,2=down,3=left,4=interact(pickup/deliver)\n        self.action_space = spaces.Discrete(5)\n\n        self.start = (0, 0)\n        self.dock = (9, 9)\n\n        # 4 packages (deterministic positions)\n        self.packages = [(1, 8), (2, 1), (4, 6), (7, 3)]\n        self.n_pkg = len(self.packages)\n\n        # 10 walls/obstacles (deterministic)\n        self.walls = {\n            (1, 0), (2, 0),\n            (3, 1), (4, 1),\n            (5, 2), (6, 2),\n            (6, 6), (7, 6),\n            (8, 4), (3, 7),\n        }\n\n        # Ensure no overlap with start/exit/packages\n        self.walls.discard(self.start)\n        self.walls.discard(self.dock)\n        for p in self.packages:\n            self.walls.discard(p)\n\n        self.max_steps = 120\n\n        # Rewards:\n        self.step_cost = -0.05\n        self.invalid_penalty = -0.2\n        self.pick_reward = 5.0\n        self.delivery_reward = 25.0\n\n        self._moves = ((0, -1), (1, 0), (0, 1), (-1, 0))\n\n        self._pos = None\n        self._steps = 0\n        self._has = None          # bool[n_pkg]\n        self._delivered = None   # bool[n_pkg]\n\n        # Observation: (ax, ay, has0..has3, delivered0..delivered3, at_dock)\n        low = [0.0, 0.0] + [0.0]*self.n_pkg + [0.0]*self.n_pkg + [0.0]\n        high = [float(self.w - 1), float(self.h - 1)] + [1.0]*self.n_pkg + [1.0]*self.n_pkg + [1.0]\n        self.observation_space = spaces.Box(\n            low=np.array(low, dtype=np.float64),\n            high=np.array(high, dtype=np.float64),\n            shape=(2 + 2*self.n_pkg + 1,),\n            dtype=np.float64,\n        )\n\n    def reset(self, *, seed=None, options=None):\n        super().reset(seed=seed)\n        self._pos = self.start\n        self._steps = 0\n        self._has = np.zeros(self.n_pkg, dtype=bool)\n        self._delivered = np.zeros(self.n_pkg, dtype=bool)\n        return self._obs(), {}\n\n    def step(self, action):\n        action = int(action)\n        reward = float(self.step_cost)\n        terminated = False\n\n        if action in (0, 1, 2, 3):\n            dx, dy = self._moves[action]\n            x, y = self._pos\n            nx, ny = x + dx, y + dy\n            if 0 <= nx < self.w and 0 <= ny < self.h and (nx, ny) not in self.walls:\n                self._pos = (nx, ny)\n            else:\n                reward += float(self.invalid_penalty)\n\n        else:\n            # interact\n            if self._pos == self.dock:\n                # Deliver any held packages (each at most once)\n                for i in range(self.n_pkg):\n                    if self._has[i] and (not self._delivered[i]):\n                        self._has[i] = False\n                        self._delivered[i] = True\n                        reward += float(self.delivery_reward)\n                if self._delivered.all():\n                    terminated = True\n            else:\n                # Pickup at a package cell if not already delivered and not already held\n                if not self._has.any():\n                    for i, p in enumerate(self.packages):\n                        if self._pos == p and (not self._delivered[i]) and (not self._has[i]):\n                            self._has[i] = True\n                            reward += float(self.pick_reward)\n                            break\n\n        self._steps += 1\n        truncated = (not terminated) and (self._steps >= self.max_steps)\n\n        return self._obs(), float(reward), terminated, truncated, {}\n\n    def _obs(self):\n        ax, ay = self._pos\n        at_dock = 1.0 if self._pos == self.dock else 0.0\n        return np.array(\n            [float(ax), float(ay)] +\n            self._has.astype(np.float64).tolist() +\n            self._delivered.astype(np.float64).tolist() +\n            [at_dock],\n            dtype=np.float64,\n        )\n",
+  "sandbox_report": {
+    "ok": true,
+    "stage": "smoke",
+    "obs_contained_first": true,
+    "episode_ended_within_200_steps": true,
+    "action_n": 5,
+    "obs_shape": [
+      11
+    ]
+  },
+  "validator_errors": [],
+  "rl_budget_label": "learnability @ 8k steps (Kaggle budget)",
+  "rl_thresholds": {
+    "min_return_improvement": 1.0,
+    "min_success_improvement": 0.2,
+    "min_timesteps": 8000,
+    "max_timesteps": 8000
+  },
+  "generation_max_output_tokens": 4096
+}

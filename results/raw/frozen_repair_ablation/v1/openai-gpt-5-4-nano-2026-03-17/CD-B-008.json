@@ -1,0 +1,564 @@
+{
+  "experiment_version": "1.0",
+  "repair_max_tokens": 4096,
+  "frozen_input_sha256": "4d31e9095308c51b0431a87e831f49e92a402b0e63bd86aacf64af0aba935cdf",
+  "source_record_sha256": "3c6f0f079f0752cedb2dc2195e512e1230656043ed30e428ad8bd0d63679e07f",
+  "task_id": "CD-B-008",
+  "family": "collection_delivery",
+  "difficulty_tier": "B",
+  "model": "openai/gpt-5.4-nano-2026-03-17",
+  "failure_class_before_repair": "reachability",
+  "conditions": {
+    "no_repair": {
+      "error_codes": [
+        "BROKEN_DELIVERY_CHAIN",
+        "UNREACHABLE_GOAL"
+      ],
+      "errors": [
+        {
+          "code": "UNREACHABLE_GOAL",
+          "message": "goal (10, 1) is unreachable from start (1, 8)",
+          "path": "objects.goal",
+          "stage": "reachability"
+        },
+        {
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "message": "goal unreachable from target (7, 0)",
+          "path": "objects.targets[0]",
+          "stage": "reachability"
+        },
+        {
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "message": "goal unreachable from target (4, 9)",
+          "path": "objects.targets[1]",
+          "stage": "reachability"
+        },
+        {
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "message": "goal unreachable from target (8, 3)",
+          "path": "objects.targets[2]",
+          "stage": "reachability"
+        },
+        {
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "message": "goal unreachable from target (2, 9)",
+          "path": "objects.targets[3]",
+          "stage": "reachability"
+        },
+        {
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "message": "goal unreachable from target (7, 3)",
+          "path": "objects.targets[4]",
+          "stage": "reachability"
+        },
+        {
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "message": "goal unreachable from target (1, 9)",
+          "path": "objects.targets[5]",
+          "stage": "reachability"
+        },
+        {
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "message": "goal unreachable from target (4, 0)",
+          "path": "objects.targets[6]",
+          "stage": "reachability"
+        }
+      ],
+      "failure_class": "reachability",
+      "failure_ids": [
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[0]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[1]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[2]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[3]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[4]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[5]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[6]",
+        "reachability:UNREACHABLE_GOAL:objects.goal"
+      ],
+      "passed": false
+    },
+    "one_repair": {
+      "passed": false,
+      "failure_class": "reachability",
+      "error_codes": [
+        "BROKEN_DELIVERY_CHAIN",
+        "UNREACHABLE_GOAL"
+      ],
+      "failure_ids": [
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[0]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[1]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[2]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[3]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[4]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[5]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[6]",
+        "reachability:UNREACHABLE_GOAL:objects.goal"
+      ],
+      "errors": [
+        {
+          "stage": "reachability",
+          "code": "UNREACHABLE_GOAL",
+          "path": "objects.goal",
+          "message": "goal (10, 1) is unreachable from start (1, 8)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[0]",
+          "message": "goal unreachable from target (7, 0)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[1]",
+          "message": "goal unreachable from target (4, 9)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[2]",
+          "message": "goal unreachable from target (8, 3)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[3]",
+          "message": "goal unreachable from target (2, 9)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[4]",
+          "message": "goal unreachable from target (7, 3)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[5]",
+          "message": "goal unreachable from target (1, 9)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[6]",
+          "message": "goal unreachable from target (4, 0)"
+        }
+      ]
+    },
+    "up_to_three_repairs": {
+      "passed": false,
+      "failure_class": "reachability",
+      "error_codes": [
+        "BROKEN_DELIVERY_CHAIN",
+        "UNREACHABLE_GOAL"
+      ],
+      "failure_ids": [
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[0]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[1]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[2]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[3]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[4]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[5]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[6]",
+        "reachability:UNREACHABLE_GOAL:objects.goal"
+      ],
+      "errors": [
+        {
+          "stage": "reachability",
+          "code": "UNREACHABLE_GOAL",
+          "path": "objects.goal",
+          "message": "goal (10, 1) is unreachable from start (1, 8)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[0]",
+          "message": "goal unreachable from target (7, 0)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[1]",
+          "message": "goal unreachable from target (4, 9)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[2]",
+          "message": "goal unreachable from target (8, 3)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[3]",
+          "message": "goal unreachable from target (2, 9)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[4]",
+          "message": "goal unreachable from target (7, 3)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[5]",
+          "message": "goal unreachable from target (1, 9)"
+        },
+        {
+          "stage": "reachability",
+          "code": "BROKEN_DELIVERY_CHAIN",
+          "path": "objects.targets[6]",
+          "message": "goal unreachable from target (4, 0)"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_sha256": "9413ac6a147e76eecc3f1cae1072a2974919697d524d807aca0a9f38b95f390a",
+      "error_codes_supplied": [
+        "BROKEN_DELIVERY_CHAIN",
+        "UNREACHABLE_GOAL"
+      ],
+      "failure_ids_supplied": [
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[0]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[1]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[2]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[3]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[4]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[5]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[6]",
+        "reachability:UNREACHABLE_GOAL:objects.goal"
+      ],
+      "fixed_failure_ids": [],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": false,
+        "failure_class": "reachability",
+        "error_codes": [
+          "BROKEN_DELIVERY_CHAIN",
+          "UNREACHABLE_GOAL"
+        ],
+        "failure_ids": [
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[0]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[1]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[2]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[3]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[4]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[5]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[6]",
+          "reachability:UNREACHABLE_GOAL:objects.goal"
+        ],
+        "errors": [
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_GOAL",
+            "path": "objects.goal",
+            "message": "goal (10, 1) is unreachable from start (1, 8)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[0]",
+            "message": "goal unreachable from target (7, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[1]",
+            "message": "goal unreachable from target (4, 9)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[2]",
+            "message": "goal unreachable from target (8, 3)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[3]",
+            "message": "goal unreachable from target (2, 9)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[4]",
+            "message": "goal unreachable from target (7, 3)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[5]",
+            "message": "goal unreachable from target (1, 9)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[6]",
+            "message": "goal unreachable from target (4, 0)"
+          }
+        ]
+      },
+      "response": "{\n  \"version\": \"1.0\",\n  \"environment_type\": \"collection_delivery\",\n  \"seed\": 0,\n  \"grid\": {\n    \"width\": 12,\n    \"height\": 10\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [\n      1,\n      8\n    ]\n  },\n  \"objects\": {\n    \"obstacles\": {\n      \"count\": 14,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 7,\n      \"role\": \"package\",\n      \"ordered\": false\n    },\n    \"goal\": {\n      \"type\": \"delivery_zone\",\n      \"position\": [\n        10,\n        1\n      ]\n    }\n  },\n  \"action_space\": {\n    \"type\": \"discrete\",\n    \"actions\": [\n      \"up\",\n      \"down\",\n      \"left\",\n      \"right\",\n      \"wait\",\n      \"interact\"\n    ]\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_target_state\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false\n  },\n  \"reward\": {\n    \"goal_reached\": 35.0,\n    \"target_collected\": 4.0,\n    \"successful_delivery\": 35.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.05,\n    \"hazard_penalty\": -10.0\n  },\n  \"resource\": null,\n  \"termination\": {\n    \"success_condition\": \"all_targets_delivered\",\n    \"max_steps\": 240\n  }\n}",
+      "input_tokens": 673,
+      "output_tokens": 366,
+      "total_tokens": 1039,
+      "latency_seconds": 4.0162
+    },
+    {
+      "attempt": 2,
+      "prompt_sha256": "f91d38271d6fb7fbe1fb0dc28b32e3317a2e7ea5441d0ae90d43c56d8acf113a",
+      "error_codes_supplied": [
+        "BROKEN_DELIVERY_CHAIN",
+        "UNREACHABLE_GOAL"
+      ],
+      "failure_ids_supplied": [
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[0]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[1]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[2]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[3]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[4]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[5]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[6]",
+        "reachability:UNREACHABLE_GOAL:objects.goal"
+      ],
+      "fixed_failure_ids": [],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": false,
+        "failure_class": "reachability",
+        "error_codes": [
+          "BROKEN_DELIVERY_CHAIN",
+          "UNREACHABLE_GOAL"
+        ],
+        "failure_ids": [
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[0]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[1]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[2]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[3]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[4]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[5]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[6]",
+          "reachability:UNREACHABLE_GOAL:objects.goal"
+        ],
+        "errors": [
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_GOAL",
+            "path": "objects.goal",
+            "message": "goal (10, 1) is unreachable from start (1, 8)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[0]",
+            "message": "goal unreachable from target (7, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[1]",
+            "message": "goal unreachable from target (4, 9)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[2]",
+            "message": "goal unreachable from target (8, 3)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[3]",
+            "message": "goal unreachable from target (2, 9)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[4]",
+            "message": "goal unreachable from target (7, 3)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[5]",
+            "message": "goal unreachable from target (1, 9)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[6]",
+            "message": "goal unreachable from target (4, 0)"
+          }
+        ]
+      },
+      "response": "{\"action_space\":{\"actions\":[\"up\",\"down\",\"left\",\"right\",\"wait\",\"interact\"],\"type\":\"discrete\"},\"agent\":{\"start_mode\":\"fixed\",\"start_position\":[1,8]},\"environment_type\":\"collection_delivery\",\"grid\":{\"height\":10,\"width\":12},\"objects\":{\"goal\":{\"position\":[10,1],\"type\":\"delivery_zone\"},\"obstacles\":{\"count\":14,\"hazard\":false},\"targets\":{\"count\":7,\"ordered\":false,\"role\":\"package\"}},\"observation\":{\"encoding\":\"vector\",\"include_agent_position\":true,\"include_goal_position\":true,\"include_resource_level\":false,\"include_target_state\":true},\"resource\":null,\"reward\":{\"goal_reached\":35.0,\"hazard_penalty\":-10.0,\"invalid_move\":-1.0,\"step_cost\":-0.05,\"successful_delivery\":35.0,\"target_collected\":4.0},\"seed\":0,\"termination\":{\"max_steps\":240,\"success_condition\":\"all_targets_delivered\"},\"version\":\"1.0\"}",
+      "input_tokens": 522,
+      "output_tokens": 215,
+      "total_tokens": 737,
+      "latency_seconds": 2.8518
+    },
+    {
+      "attempt": 3,
+      "prompt_sha256": "f91d38271d6fb7fbe1fb0dc28b32e3317a2e7ea5441d0ae90d43c56d8acf113a",
+      "error_codes_supplied": [
+        "BROKEN_DELIVERY_CHAIN",
+        "UNREACHABLE_GOAL"
+      ],
+      "failure_ids_supplied": [
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[0]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[1]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[2]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[3]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[4]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[5]",
+        "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[6]",
+        "reachability:UNREACHABLE_GOAL:objects.goal"
+      ],
+      "fixed_failure_ids": [],
+      "introduced_failure_ids": [],
+      "outcome": {
+        "passed": false,
+        "failure_class": "reachability",
+        "error_codes": [
+          "BROKEN_DELIVERY_CHAIN",
+          "UNREACHABLE_GOAL"
+        ],
+        "failure_ids": [
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[0]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[1]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[2]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[3]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[4]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[5]",
+          "reachability:BROKEN_DELIVERY_CHAIN:objects.targets[6]",
+          "reachability:UNREACHABLE_GOAL:objects.goal"
+        ],
+        "errors": [
+          {
+            "stage": "reachability",
+            "code": "UNREACHABLE_GOAL",
+            "path": "objects.goal",
+            "message": "goal (10, 1) is unreachable from start (1, 8)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[0]",
+            "message": "goal unreachable from target (7, 0)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[1]",
+            "message": "goal unreachable from target (4, 9)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[2]",
+            "message": "goal unreachable from target (8, 3)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[3]",
+            "message": "goal unreachable from target (2, 9)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[4]",
+            "message": "goal unreachable from target (7, 3)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[5]",
+            "message": "goal unreachable from target (1, 9)"
+          },
+          {
+            "stage": "reachability",
+            "code": "BROKEN_DELIVERY_CHAIN",
+            "path": "objects.targets[6]",
+            "message": "goal unreachable from target (4, 0)"
+          }
+        ]
+      },
+      "response": "{\n  \"action_space\": {\n    \"actions\": [\"up\", \"down\", \"left\", \"right\", \"wait\", \"interact\"],\n    \"type\": \"discrete\"\n  },\n  \"agent\": {\n    \"start_mode\": \"fixed\",\n    \"start_position\": [1, 8]\n  },\n  \"environment_type\": \"collection_delivery\",\n  \"grid\": {\n    \"height\": 10,\n    \"width\": 12\n  },\n  \"objects\": {\n    \"goal\": {\n      \"position\": [10, 1],\n      \"type\": \"delivery_zone\"\n    },\n    \"obstacles\": {\n      \"count\": 14,\n      \"hazard\": false\n    },\n    \"targets\": {\n      \"count\": 7,\n      \"ordered\": false,\n      \"role\": \"package\"\n    }\n  },\n  \"observation\": {\n    \"encoding\": \"vector\",\n    \"include_agent_position\": true,\n    \"include_goal_position\": true,\n    \"include_resource_level\": false,\n    \"include_target_state\": true\n  },\n  \"resource\": null,\n  \"reward\": {\n    \"goal_reached\": 35.0,\n    \"hazard_penalty\": -10.0,\n    \"invalid_move\": -1.0,\n    \"step_cost\": -0.05,\n    \"successful_delivery\": 35.0,\n    \"target_collected\": 4.0\n  },\n  \"seed\": 0,\n  \"termination\": {\n    \"max_steps\": 240,\n    \"success_condition\": \"all_targets_delivered\"\n  },\n  \"version\": \"1.0\"\n}",
+      "input_tokens": 522,
+      "output_tokens": 347,
+      "total_tokens": 869,
+      "latency_seconds": 2.8422
+    }
+  ],
+  "successful_repair_attempt": null,
+  "final_dsl": {
+    "action_space": {
+      "actions": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "wait",
+        "interact"
+      ],
+      "type": "discrete"
+    },
+    "agent": {
+      "start_mode": "fixed",
+      "start_position": [
+        1,
+        8
+      ]
+    },
+    "environment_type": "collection_delivery",
+    "grid": {
+      "height": 10,
+      "width": 12
+    },
+    "objects": {
+      "goal": {
+        "position": [
+          10,
+          1
+        ],
+        "type": "delivery_zone"
+      },
+      "obstacles": {
+        "count": 14,
+        "hazard": false
+      },
+      "targets": {
+        "count": 7,
+        "ordered": false,
+        "role": "package"
+      }
+    },
+    "observation": {
+      "encoding": "vector",
+      "include_agent_position": true,
+      "include_goal_position": true,
+      "include_resource_level": false,
+      "include_target_state": true
+    },
+    "resource": null,
+    "reward": {
+      "goal_reached": 35.0,
+      "hazard_penalty": -10.0,
+      "invalid_move": -1.0,
+      "step_cost": -0.05,
+      "successful_delivery": 35.0,
+      "target_collected": 4.0
+    },
+    "seed": 0,
+    "termination": {
+      "max_steps": 240,
+      "success_condition": "all_targets_delivered"
+    },
+    "version": "1.0"
+  }
+}

@@ -15,4 +15,4 @@ jobs:
       - name: Install package
         run: pip install -e ".[dev]"
       - name: Run deterministic test suite
-        run: pytest -q
+        run: python -m pytest -q
